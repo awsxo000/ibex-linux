@@ -47,15 +47,38 @@ fi
 # upgrade do meta-pacote e reaplica a identidade Ibex.
 issue_file=${IBEX_ISSUE_FILE:-/etc/issue}
 printf 'Ibex Linux\nKernel \\r on \\m (\\l)\n\n' > "$issue_file"
+# /etc/motd padrão do Alpine ("Welcome to Alpine!... setup-alpine")
+# também é identidade errada no login do tty; só troca se ainda
+# for o texto padrão — motd editado pelo usuário fica.
+motd_file=${IBEX_MOTD_FILE:-/etc/motd}
+if [ -f "$motd_file" ] && grep -q 'Welcome to Alpine' "$motd_file"; then
+	printf 'Welcome to Ibex Linux!\n' > "$motd_file"
+fi
 # OpenRC sem verbosidade antes do spinner: o plugin do Plymouth
 # assume a tela na fase dos serviços; erro real e prompt LUKS
 # (initramfs, texto) continuam visíveis, Esc mostra detalhes.
+# Limite honesto: rc_verbose=no só corta a saída extra (veinfo);
+# as linhas normais do sysinit e o "Starting plymouthd" do
+# plugin, anteriores ao splash, não têm chave no rc.conf — a
+# única forma de calá-las seria EINFO_QUIET global, que também
+# apagaria os detalhes do Esc e o retorno do rc-service manual,
+# então não é usada. O modo interativo ("Press I...") é o que
+# o plugin pede desligado: sem ele, nada pede tecla antes do
+# spinner. Valor explícito do usuário é respeitado.
 rc_conf=${IBEX_RC_CONF:-/etc/rc.conf}
 if [ -f "$rc_conf" ]; then
 	if grep -q '^#\?rc_verbose=' "$rc_conf"; then
 		sed -i 's/^#\?rc_verbose=.*/rc_verbose=no/' "$rc_conf"
 	else
 		printf 'rc_verbose=no\n' >> "$rc_conf"
+	fi
+	if grep -q '^rc_interactive=' "$rc_conf"; then
+		: # escolha explícita do usuário: fica como está
+	elif grep -q '^#rc_interactive=' "$rc_conf"; then
+		sed -i 's/^#rc_interactive=.*/rc_interactive="NO"/' \
+			"$rc_conf"
+	else
+		printf 'rc_interactive="NO"\n' >> "$rc_conf"
 	fi
 fi
 

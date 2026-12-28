@@ -163,44 +163,104 @@ assert_not_contains "fastfetch sem pretty-name/base" "$out" "pretty"
 logo=$(cat "$PKG/fastfetch-logo.txt")
 assert_not_contains "logo fastfetch sem texto abaixo" "$logo" "Linux"
 
-# --- Discover: AppStream da série + Featured bem-formados ---
-out=$(python3 - "$PKG/ibex-appstream-data.json" "$PKG/ibex-featured.xml" <<'PY'
+# --- Discover: AppStream da série + Escolha do editor ---
+# A Home lê a lista JSON (featuredurlrc), não kudo; o XML em
+# swcatalog dá id+pkgname locais a cada app da lista, para a
+# primeira abertura (sem cache do catálogo externo) não
+# deduplicar tudo num item só. IDs exatos do catálogo
+# Alpine v3.25 community; kate sem .desktop (exigência do
+# backend APK) e systemsettings fora daquele catálogo.
+out=$(python3 - "$PKG/ibex-appstream-data.json" \
+	"$PKG/ibex-featured.xml" "$PKG/ibex-discover-featured.json" <<'PY'
 import json, sys
 import xml.etree.ElementTree as ET
-urls = json.load(open(sys.argv[1]))['urls']
-print('\n'.join(urls))
+print('\n'.join(json.load(open(sys.argv[1]))['urls']))
 root = ET.parse(sys.argv[2]).getroot()
+xml_pkgs = []
 for comp in root.iter('component'):
-    kudos = [k.text for k in comp.iter('kudo')]
-    print(comp.get('merge'), comp.findtext('id'), comp.findtext('pkgname'), kudos)
+    xml_pkgs.append(comp.findtext('pkgname'))
+    print(comp.get('merge'), comp.get('priority'),
+          comp.findtext('id'), comp.findtext('pkgname'),
+          bool(comp.findtext('name')), bool(comp.findtext('summary')))
+featured = json.load(open(sys.argv[3]))
+print('featured:', ' '.join(featured))
+print('sincronia:', [u.removeprefix('apk://') for u in featured] == xml_pkgs)
+print('ids unicos:', len({c.findtext('id') for c in root.iter('component')})
+      == len(xml_pkgs))
 PY
 )
 assert_contains "AppStream v3.25 main" "$out" "data/v3.25/main/"
 assert_contains "AppStream v3.25 community" "$out" "data/v3.25/community/"
 assert_not_contains "AppStream sem edge/testing" "$out" "edge"
-assert_contains "Featured firefox-esr" "$out" \
-	"append org.mozilla.firefox firefox-esr ['Featured']"
-assert_contains "Featured dolphin" "$out" \
-	"append org.kde.dolphin dolphin ['Featured']"
+assert_contains "componente local firefox-esr (id exato)" "$out" \
+	"None None org.mozilla.firefox-esr firefox-esr True True"
+assert_contains "componente local dolphin (id com .desktop)" "$out" \
+	"None None org.kde.dolphin.desktop dolphin True True"
+assert_contains "componente local kate (id sem .desktop)" "$out" \
+	"None None org.kde.kate kate True True"
+assert_not_contains "sem merge append (descartado sem base)" "$out" "append"
+assert_contains "lista Featured em apk://<pacote>" "$out" \
+	"featured: apk://firefox-esr apk://dolphin apk://kate"
+assert_contains "lista Featured sincronizada com o XML" "$out" \
+	"sincronia: True"
+assert_contains "ids de componente únicos" "$out" "ids unicos: True"
+apkbuild=$(cat "$PKG/APKBUILD")
+# O downloader soma todos os *.json do diretório: o JSON do
+# Ibex tem de sobrescrever o do Alpine no mesmo caminho (via
+# replaces), senão baixa v3.25 E edge+testing (5 catálogos).
+assert_contains "JSON AppStream sobrescreve o do Alpine" "$apkbuild" \
+	'/usr/share/libdiscover/external-appstream-urls/alpine-appstream-data.json'
+assert_not_contains "sem segundo JSON ao lado do do Alpine" "$apkbuild" \
+	"external-appstream-urls/ibex-appstream-data.json"
+assert_contains "replaces p/ sobrescrever arquivo do backend" \
+	"$apkbuild" 'replaces="discover-backend-apk"'
+assert_contains "featuredurlrc aponta para a lista local" "$apkbuild" \
+	"FeaturedListingURL=file:///usr/share/ibex/discover-featured.json"
+assert_contains "XML instalado em swcatalog" "$apkbuild" \
+	'/usr/share/swcatalog/xml/ibex-featured.xml'
+assert_not_contains "XML fora do app-info legado" "$apkbuild" \
+	"/usr/share/app-info/xmls/ibex-featured.xml"
 
 # --- Plymouth: post-install define spinner e splash ---
+# IBEX_ISSUE_FILE/IBEX_RC_CONF sempre no TMP: sem eles o
+# post-install escreveria no /etc real de quem roda o teste.
 mkdir -p "$TMP/plymouth"
 printf 'GRUB_CMDLINE_LINUX_DEFAULT="quiet loglevel=3"\n' > "$TMP/grub"
+printf '#rc_verbose=no\n#rc_interactive="YES"\n' > "$TMP/rc.conf"
+printf 'Welcome to Alpine!\n' > "$TMP/motd"
 IBEX_PLYMOUTH_CONF="$TMP/plymouth/plymouthd.conf" \
 	IBEX_GRUB_DEFAULT="$TMP/grub" \
+	IBEX_ISSUE_FILE="$TMP/issue" \
+	IBEX_RC_CONF="$TMP/rc.conf" IBEX_MOTD_FILE="$TMP/motd" \
 	sh "$PKG/ibex-desktop.post-install"
-out=$(cat "$TMP/plymouth/plymouthd.conf" "$TMP/grub")
+out=$(cat "$TMP/plymouth/plymouthd.conf" "$TMP/grub" \
+	"$TMP/issue" "$TMP/rc.conf" "$TMP/motd")
 assert_contains "plymouthd.conf com Theme=spinner" "$out" "Theme=spinner"
 assert_contains "GRUB ganha splash" "$out" 'loglevel=3 splash"'
+assert_contains "banner tty Ibex" "$out" "Ibex Linux"
+assert_contains "motd padrao vira Ibex" "$out" "Welcome to Ibex Linux!"
+assert_contains "rc_verbose=no ativo" "$out" "rc_verbose=no"
+assert_contains "rc_interactive desligado p/ o plugin" "$out" \
+	'rc_interactive="NO"'
+assert_not_contains "sem EINFO_QUIET global (Esc/erro ficam)" \
+	"$out" "EINFO_QUIET"
 
-# Idempotente e respeita tema/splash já escolhidos.
+# Idempotente e respeita tema/splash/rc_interactive já escolhidos.
 printf '[Daemon]\nTheme=breeze\n' > "$TMP/plymouth/plymouthd.conf"
+printf 'rc_verbose=yes\nrc_interactive="YES"\n' > "$TMP/rc.conf"
+printf 'motd do usuario\n' > "$TMP/motd"
 IBEX_PLYMOUTH_CONF="$TMP/plymouth/plymouthd.conf" \
 	IBEX_GRUB_DEFAULT="$TMP/grub" \
+	IBEX_ISSUE_FILE="$TMP/issue" \
+	IBEX_RC_CONF="$TMP/rc.conf" IBEX_MOTD_FILE="$TMP/motd" \
 	sh "$PKG/ibex-desktop.post-install"
-out=$(cat "$TMP/plymouth/plymouthd.conf" "$TMP/grub")
+out=$(cat "$TMP/plymouth/plymouthd.conf" "$TMP/grub" "$TMP/rc.conf" "$TMP/motd")
 assert_contains "tema manual do usuário preservado" "$out" "Theme=breeze"
 assert_not_contains "splash não duplica" "$out" "splash splash"
+assert_contains "rc_verbose forçado p/ no" "$out" "rc_verbose=no"
+assert_contains "rc_interactive explícito preservado" "$out" \
+	'rc_interactive="YES"'
+assert_contains "motd do usuario preservado" "$out" "motd do usuario"
 
 # --- Sincronia de pacotes e checksums das fontes ---
 if sh "$DISTRO/scripts/check-desktop-sync.sh" > "$TMP/sync.log" 2>&1; then

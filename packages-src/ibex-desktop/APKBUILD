@@ -4,7 +4,7 @@
 # Mantenha esta lista sincronizada com packages/kde-plasma.txt.
 pkgname=ibex-desktop
 pkgver=0.1.0
-pkgrel=15
+pkgrel=19
 pkgdesc="Ibex Linux: ambiente desktop KDE Plasma (meta-pacote)"
 url="https://ibex-linux.pages.dev/"
 arch="noarch"
@@ -38,11 +38,15 @@ depends="
 	lang musl-locales xdg-user-dirs kbd-bkeymaps
 	"
 options="!check"
+# Pacote de política: sobrescreve só o JSON de URLs do
+# AppStream externo do discover-backend-apk (ver package()).
+replaces="discover-backend-apk"
 # post-install: só age se a config do repositório próprio tiver
 # sido embutida no pacote (ver package() e docs/repositorio-apk.md).
 install="$pkgname.post-install"
 source="ibex-kickoff-icon ibex-prompt.sh
 	ibex-appstream-data.json ibex-featured.xml
+	ibex-discover-featured.json
 	fastfetch-logo.txt fastfetch-config.jsonc
 	icons/ibex-menu-dark-16.png icons/ibex-menu-dark-22.png
 	icons/ibex-menu-dark-24.png icons/ibex-menu-dark-32.png
@@ -127,14 +131,40 @@ package() {
 	# com a pesquisa funcionando. O backend APK do Alpine
 	# aponta o AppStream externo para edge+testing, que não
 	# é a série instalada; aqui vai o da série vigente
-	# (3.25, main+community, sem testing). E como o
-	# AppStream do Alpine não marca Featured, a Home ficava
-	# vazia sem Flathub: ibex-featured.xml acrescenta o kudo
-	# aos apps que já vêm no Ibex (merge="append").
+	# (3.25, main+community, sem testing). Tem de ser no
+	# MESMO caminho do arquivo do Alpine
+	# (alpine-appstream-data.json, via replaces acima): o
+	# AppstreamDataDownloader lê todos os *.json do
+	# diretório e soma as URLs, então um segundo JSON ao
+	# lado baixava os dois conjuntos (v3.25 main+community
+	# E edge main+community+testing = 5 catálogos) e o
+	# pool/parse do backend pagava o dobro a cada abertura
+	# depois do cache baixar (Home em "Carregando..." por
+	# minutos na ISO bateria, r18).
 	install -Dm644 "$srcdir/ibex-appstream-data.json" \
-		"$pkgdir/usr/share/libdiscover/external-appstream-urls/ibex-appstream-data.json"
+		"$pkgdir/usr/share/libdiscover/external-appstream-urls/alpine-appstream-data.json"
+	# "Escolha do editor" da Home não lê kudo Featured: o
+	# FeaturedModel do Discover lê uma lista JSON de URIs
+	# (padrão: a do KDE, que no backend APK só rendia o
+	# kolourpaint na primeira abertura). O featuredurlrc
+	# aponta para a lista local do Ibex, sem depender de
+	# hospedagem; apk://<pacote> é a forma que o backend
+	# APK resolve direto pelo nome do pacote. O XML em
+	# swcatalog dá a cada app um componente local completo
+	# (id+pkgname) desde o primeiro boot, antes de o
+	# catálogo externo baixar; sem isso os recursos ficam
+	# sem appstreamId e a Home deduplica tudo num item só.
+	# Detalhe e IDs exatos: ibex-featured.xml.
+	install -Dm644 "$srcdir/ibex-discover-featured.json" \
+		"$pkgdir/usr/share/ibex/discover-featured.json"
+	install -d "$pkgdir/usr/share/discover"
+	cat > "$pkgdir/usr/share/discover/featuredurlrc" <<-EOF
+	[Software]
+	FeaturedListingURL=file:///usr/share/ibex/discover-featured.json
+	EOF
+	chmod 0644 "$pkgdir/usr/share/discover/featuredurlrc"
 	install -Dm644 "$srcdir/ibex-featured.xml" \
-		"$pkgdir/usr/share/app-info/xmls/ibex-featured.xml"
+		"$pkgdir/usr/share/swcatalog/xml/ibex-featured.xml"
 	chmod 0644 "$pkgdir/etc/xdg/kwinrc" \
 		"$pkgdir/etc/xdg/autostart/ibex-kickoff-icon.desktop"
 
@@ -191,7 +221,8 @@ sha512sums="
 cd5e25c1a76e25deb7a65daa81730cbe613c1af753a2052e3bb33a4fff13656c184094bd96766f420df13efcf8f3047c44f625d39309eed59642fe9d057da361  ibex-kickoff-icon
 84faf5f292446aa55167827da07badac3e0f503017f20b96ce863a6b85ee4087e0bd1d07fdcf0b23650fc2c059c94f5f121ee6d98ba56068b61616f43ffc827a  ibex-prompt.sh
 3ee09667ef4e81dc6982cc81af38be847471d773dc4cfb420256e0f24ae0352f5a1e87477ae4445ea9184e415b56d225a200f2890c3df27517ee5b0edf9f558e  ibex-appstream-data.json
-b5c8b22facab2f3f078acfa699a1f6d42b0314a3a374558e8d2e3b134e7903c2062b1409982bb4638a0cf52ef38e3f8794c5494e2549057a6c85348052a8dd1e  ibex-featured.xml
+9dec86c37cb6f6a8e10eb60bf47f232251b1cf5a8e80471797fe28071b193ba5daf1e936374cdb91ca9e0f5ab59c4ccac81a8b69c85bd6a6093de54da1cd3d3a  ibex-featured.xml
+147d4786859525a35fa417b1cdc2bc3fe79c89f4dc048c4b009636f69990ccfff88f2f27dcc68737f48884b289b26d583e13e4f4994bbd68f42542499a67de3e  ibex-discover-featured.json
 bb8f1b38beca33ddd85a6f777d57888887aea85e403a412330f40afd5d2af99ee2cb5e1af1ece8dc159d711907774e99ef0ee4a8ef8475adcacada82899cfd50  fastfetch-logo.txt
 7afa48237bbbaae586bb6e7235643a1334f24764c4729fa1cc8456574f200a1ad04aa942241b10acf398e65a4ac61406047c328479362cfe97170484b0b5191b  fastfetch-config.jsonc
 2bde92f090f1c357d5ff3218cd0476558b7af1d5cb31a3aa5fa8f718872f74a53e5ed8ff07b2c99203848163981589e0784cecc6a857e2047c33ed4b7f4f4453  ibex-menu-dark-16.png

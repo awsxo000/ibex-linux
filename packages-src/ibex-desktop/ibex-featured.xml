@@ -1,74 +1,233 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Ibex Linux: destaques da Home do Discover (backend APK, sem
-  Flatpak). O AppStream do Alpine não marca nenhum app como
-  Featured, e sem Flatpak/Flathub a Home do Discover abre com
-  "Unable to load applications" mesmo com a pesquisa
-  funcionando (relato do Wilson na RC7, 28/12/2026).
-  Componentes merge="append" só acrescentam o kudo Featured
-  aos metadados que já vêm do repositório; sem o componente
-  base, são descartados. Apps escolhidos: os que já vêm no
-  Ibex KDE. Manter os IDs em sincronia com os pacotes.
+  Ibex Linux: componentes AppStream locais dos apps em
+  destaque na Home do Discover (ver ibex-discover-featured.json
+  e o featuredurlrc no APKBUILD).
+
+  Por que componentes completos, e não merge="append" com o
+  kudo Featured (tentativa anterior, 28/12/2026): a seção
+  "Escolha do editor" do Discover não lê kudo nenhum; ela lê
+  a lista JSON do FeaturedModel. E o backend APK só associa
+  metadados a um pacote pelo <pkgname> de um componente que
+  já esteja no pool. Na primeira abertura (cache do catálogo
+  externo do Alpine ainda vazio), componente merge sem base
+  é descartado, o recurso fica sem appstreamId e o
+  AbstractAppsModel deduplica todos os ids vazios num item
+  só (foi o "só kolourpaint" provado em VM). Componente
+  completo em /usr/share/swcatalog/xml (o caminho legado
+  /usr/share/app-info/xmls não é mais lido pelo AppStream
+  1.2) entra no pool desde o início, com id distinto por
+  app. Custo conhecido: com o mesmo id, o pool deduplica e
+  o componente local pode vencer o do catálogo externo
+  (provado com AppStream 1.2.3; priority não decide), então
+  a página de detalhe destes 12 apps pode ficar sem as
+  capturas de tela e traduções do catálogo. Por isso nome,
+  resumo (com pt-BR), descrição e categorias vão completos
+  aqui, e não só id+pkgname.
+
+  IDs exatos do catálogo Alpine v3.25 community, incluindo
+  o sufixo .desktop onde ele existe; kate e systemsettings
+  não estão naquele catálogo. Kate usa org.kde.kate (sem
+  .desktop) porque o backend APK só aceita esse id para o
+  pacote kate. Manter em sincronia com
+  ibex-discover-featured.json.
 -->
-<components version="0.12" origin="ibex">
-  <component type="desktop-application" merge="append">
-    <id>org.mozilla.firefox</id>
+<components version="0.16" origin="ibex">
+  <component type="desktop-application">
+    <id>org.mozilla.firefox-esr</id>
     <pkgname>firefox-esr</pkgname>
+    <name>Firefox ESR</name>
+    <summary>Mozilla Firefox Web Browser Extended Support Release</summary>
+    <summary xml:lang="pt-BR">Navegador web Mozilla Firefox, edição de suporte estendido</summary>
+    <project_license>MPL-2.0</project_license>
+    <url type="homepage">https://www.mozilla.org/firefox/</url>
+    <description><p>Browse the web with the extended support release of Mozilla Firefox.</p></description>
+    <categories>
+      <category>Network</category>
+      <category>WebBrowser</category>
+    </categories>
+    <icon type="stock">firefox-esr</icon>
+    <launchable type="desktop-id">org.mozilla.firefox-esr.desktop</launchable>
     <kudos><kudo>Featured</kudo></kudos>
   </component>
-  <component type="desktop-application" merge="append">
-    <id>org.kde.dolphin</id>
+  <component type="desktop-application">
+    <id>org.kde.dolphin.desktop</id>
     <pkgname>dolphin</pkgname>
+    <name>Dolphin</name>
+    <summary>Manage your files</summary>
+    <summary xml:lang="pt-BR">Gerencie seus arquivos</summary>
+    <project_license>GPL-2.0-or-later</project_license>
+    <url type="homepage">https://apps.kde.org/dolphin</url>
+    <description><p>Browse, organize and manage files and folders.</p></description>
+    <categories>
+      <category>System</category>
+      <category>FileManager</category>
+    </categories>
+    <icon type="stock">org.kde.dolphin</icon>
+    <launchable type="desktop-id">org.kde.dolphin.desktop</launchable>
     <kudos><kudo>Featured</kudo></kudos>
   </component>
-  <component type="desktop-application" merge="append">
+  <component type="desktop-application">
     <id>org.kde.kate</id>
     <pkgname>kate</pkgname>
+    <name>Kate</name>
+    <summary>Advanced text editor</summary>
+    <summary xml:lang="pt-BR">Editor de texto avançado</summary>
+    <description><p>Edit text and source code with syntax highlighting and projects.</p></description>
+    <categories>
+      <category>Development</category>
+      <category>TextEditor</category>
+    </categories>
+    <icon type="stock">kate</icon>
+    <launchable type="desktop-id">org.kde.kate.desktop</launchable>
     <kudos><kudo>Featured</kudo></kudos>
   </component>
-  <component type="desktop-application" merge="append">
-    <id>org.kde.gwenview</id>
+  <component type="desktop-application">
+    <id>org.kde.gwenview.desktop</id>
     <pkgname>gwenview</pkgname>
+    <name>Gwenview</name>
+    <summary>View and organize images</summary>
+    <summary xml:lang="pt-BR">Visualize e organize imagens</summary>
+    <project_license>GPL-2.0+</project_license>
+    <url type="homepage">https://apps.kde.org/gwenview</url>
+    <description><p>View, organize and share images.</p></description>
+    <categories>
+      <category>Graphics</category>
+      <category>Viewer</category>
+    </categories>
+    <icon type="stock">gwenview</icon>
+    <launchable type="desktop-id">org.kde.gwenview.desktop</launchable>
     <kudos><kudo>Featured</kudo></kudos>
   </component>
-  <component type="desktop-application" merge="append">
+  <component type="desktop-application">
     <id>org.kde.okular</id>
     <pkgname>okular</pkgname>
+    <name>Okular</name>
+    <summary>Universal document viewer</summary>
+    <summary xml:lang="pt-BR">Visualizador de documentos universal</summary>
+    <project_license>GPL-2.0-or-later</project_license>
+    <description><p>View PDF and other document formats, with annotations.</p></description>
+    <categories>
+      <category>Office</category>
+      <category>Viewer</category>
+    </categories>
+    <icon type="stock">okular</icon>
+    <launchable type="desktop-id">org.kde.okular.desktop</launchable>
     <kudos><kudo>Featured</kudo></kudos>
   </component>
-  <component type="desktop-application" merge="append">
-    <id>org.kde.kcalc</id>
+  <component type="desktop-application">
+    <id>org.kde.kcalc.desktop</id>
     <pkgname>kcalc</pkgname>
+    <name>KCalc</name>
+    <summary>Scientific calculator</summary>
+    <summary xml:lang="pt-BR">Calculadora científica</summary>
+    <project_license>GPL-2.0+</project_license>
+    <url type="homepage">https://apps.kde.org/kcalc</url>
+    <description><p>Scientific calculator with trigonometric and statistical functions.</p></description>
+    <categories>
+      <category>Utility</category>
+      <category>Calculator</category>
+    </categories>
+    <icon type="stock">kcalc</icon>
+    <launchable type="desktop-id">org.kde.kcalc.desktop</launchable>
     <kudos><kudo>Featured</kudo></kudos>
   </component>
-  <component type="desktop-application" merge="append">
-    <id>org.kde.konsole</id>
+  <component type="desktop-application">
+    <id>org.kde.konsole.desktop</id>
     <pkgname>konsole</pkgname>
+    <name>Konsole</name>
+    <summary>Use the command line</summary>
+    <summary xml:lang="pt-BR">Use a linha de comando</summary>
+    <project_license>GPL-2.0+</project_license>
+    <url type="homepage">https://konsole.kde.org/</url>
+    <description><p>Terminal emulator for using the command line.</p></description>
+    <categories>
+      <category>System</category>
+      <category>TerminalEmulator</category>
+    </categories>
+    <icon type="stock">konsole</icon>
+    <launchable type="desktop-id">org.kde.konsole.desktop</launchable>
     <kudos><kudo>Featured</kudo></kudos>
   </component>
-  <component type="desktop-application" merge="append">
-    <id>org.kde.ark</id>
+  <component type="desktop-application">
+    <id>org.kde.ark.desktop</id>
     <pkgname>ark</pkgname>
+    <name>Ark</name>
+    <summary>Archiving tool</summary>
+    <summary xml:lang="pt-BR">Ferramenta de arquivamento</summary>
+    <project_license>GPL-2.0+</project_license>
+    <url type="homepage">https://apps.kde.org/ark</url>
+    <description><p>Create, extract and modify compressed archives.</p></description>
+    <categories>
+      <category>Utility</category>
+      <category>Archiving</category>
+    </categories>
+    <icon type="stock">ark</icon>
+    <launchable type="desktop-id">org.kde.ark.desktop</launchable>
     <kudos><kudo>Featured</kudo></kudos>
   </component>
-  <component type="desktop-application" merge="append">
-    <id>org.kde.discover</id>
+  <component type="desktop-application">
+    <id>org.kde.discover.desktop</id>
     <pkgname>discover</pkgname>
+    <name>Discover</name>
+    <summary>Install and remove packages and add-ons</summary>
+    <summary xml:lang="pt-BR">Instale e remova pacotes e complementos</summary>
+    <project_license>GPL-2.0+</project_license>
+    <url type="homepage">https://apps.kde.org/discover</url>
+    <description><p>Find, install and remove applications and add-ons.</p></description>
+    <categories>
+      <category>System</category>
+      <category>PackageManager</category>
+    </categories>
+    <icon type="stock">plasmadiscover</icon>
+    <launchable type="desktop-id">org.kde.discover.desktop</launchable>
     <kudos><kudo>Featured</kudo></kudos>
   </component>
-  <component type="desktop-application" merge="append">
+  <component type="desktop-application">
     <id>org.kde.systemsettings</id>
     <pkgname>systemsettings</pkgname>
+    <name>System Settings</name>
+    <summary>Configure the system's behavior and appearance</summary>
+    <summary xml:lang="pt-BR">Configure o comportamento e a aparência do sistema</summary>
+    <project_license>GPL-2.0-or-later</project_license>
+    <description><p>Configure the appearance, behavior and hardware of the system.</p></description>
+    <categories>
+      <category>Settings</category>
+    </categories>
+    <icon type="stock">systemsettings</icon>
+    <launchable type="desktop-id">systemsettings.desktop</launchable>
     <kudos><kudo>Featured</kudo></kudos>
   </component>
-  <component type="desktop-application" merge="append">
+  <component type="desktop-application">
     <id>org.flameshot.Flameshot</id>
     <pkgname>flameshot</pkgname>
+    <name>Flameshot</name>
+    <summary>Take and annotate screenshots</summary>
+    <summary xml:lang="pt-BR">Tire capturas de tela e anote antes de compartilhar</summary>
+    <project_license>GPL-3.0-or-later</project_license>
+    <url type="homepage">https://github.com/flameshot-org/flameshot</url>
+    <description><p>Take screenshots and annotate them before sharing.</p></description>
+    <categories>
+      <category>Graphics</category>
+    </categories>
+    <icon type="stock">org.flameshot.Flameshot</icon>
+    <launchable type="desktop-id">org.flameshot.Flameshot.desktop</launchable>
     <kudos><kudo>Featured</kudo></kudos>
   </component>
-  <component type="desktop-application" merge="append">
+  <component type="desktop-application">
     <id>org.kde.kinfocenter</id>
     <pkgname>kinfocenter</pkgname>
+    <name>Info Center</name>
+    <summary>Learn about system hardware and status</summary>
+    <summary xml:lang="pt-BR">Conheça o hardware e o estado do sistema</summary>
+    <project_license>GPL-2.0-or-later</project_license>
+    <url type="homepage">https://kde.org/plasma-desktop</url>
+    <description><p>See information about the system hardware and status.</p></description>
+    <categories>
+      <category>System</category>
+    </categories>
+    <icon type="stock">kinfocenter</icon>
+    <launchable type="desktop-id">org.kde.kinfocenter.desktop</launchable>
     <kudos><kudo>Featured</kudo></kudos>
   </component>
 </components>
