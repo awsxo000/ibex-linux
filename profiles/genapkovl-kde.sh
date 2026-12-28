@@ -162,6 +162,17 @@ export LANG=pt_BR.UTF-8
 export LANGUAGE=pt_BR:pt:en
 EOF
 
+# Plymouth tema spinner (Wilson, 28/12/2026) no live: o plugin
+# do OpenRC sobe o splash na fase dos serviços e encerra antes
+# do SDDM; Esc mostra os detalhes (erro não fica escondido).
+# No sistema instalado quem define é o post-install do
+# ibex-desktop, respeitando tema trocado pelo usuário.
+mkdir -p "$tmp"/etc/plymouth
+makefile root:root 0644 "$tmp"/etc/plymouth/plymouthd.conf <<EOF
+[Daemon]
+Theme=spinner
+EOF
+
 # Visual: temas padrão do KDE, sem forçar esquema de cores nem ícones.
 # (Decisão do Wilson em 21/12/2026: visual próximo do KDE padrão, sem
 # retematizar.) A identidade do Ibex Linux entra pelo pacote
@@ -348,6 +359,11 @@ discover
 discover-backend-apk
 discover-lang
 kio-fuse
+fastfetch
+plymouth
+plymouth-themes
+plymouth-drm
+plymouth-openrc-plugin
 firefox-esr
 font-noto
 font-dejavu

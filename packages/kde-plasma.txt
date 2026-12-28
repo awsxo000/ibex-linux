@@ -107,6 +107,12 @@ discover
 discover-backend-apk
 discover-lang
 kio-fuse
+# Plymouth tema spinner (Wilson, 28/12/2026): splash na fase
+# do OpenRC via plugin; initramfs/LUKS continua em texto.
+plymouth
+plymouth-themes
+plymouth-drm
+plymouth-openrc-plugin
 firefox-esr
 
 # --- Fontes e idioma ---

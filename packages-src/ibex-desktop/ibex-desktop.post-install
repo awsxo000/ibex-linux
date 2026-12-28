@@ -1,11 +1,51 @@
 #!/bin/sh
-# Repositório APK próprio do Ibex Linux (docs/repositorio-apk.md).
+# Pós-instalação do meta-pacote ibex-desktop. Roda na
+# instalação e a cada upgrade do meta-pacote; tudo aqui é
+# idempotente e respeita escolha manual do usuário.
+#
+# Caminhos sobrescrevíveis por ambiente só para teste local
+# (scripts/test-ibex-desktop.sh); no sistema são os reais.
+set -eu
+
+# --- Plymouth: tema spinner (pedido do Wilson, 28/12/2026) ---
+# O plugin do OpenRC (plymouth-openrc-plugin) sobe o plymouthd
+# na fase do OpenRC e encerra antes do login gráfico; a fase
+# do initramfs (senha LUKS, erro de montagem) continua em
+# texto, e Esc mostra os detalhes — erro real não fica
+# escondido atrás do splash. Só define o tema se ainda não
+# houver um escolhido: tema trocado pelo usuário fica.
+plymouth_conf=${IBEX_PLYMOUTH_CONF:-/etc/plymouth/plymouthd.conf}
+if [ -d "$(dirname "$plymouth_conf")" ] || [ -n "${IBEX_PLYMOUTH_CONF:-}" ]; then
+	mkdir -p "$(dirname "$plymouth_conf")"
+	if [ ! -f "$plymouth_conf" ]; then
+		printf '[Daemon]\nTheme=spinner\n' > "$plymouth_conf"
+	elif ! grep -q '^Theme=' "$plymouth_conf"; then
+		if grep -q '^\[Daemon\]' "$plymouth_conf"; then
+			sed -i 's/^\[Daemon\]/[Daemon]\nTheme=spinner/' \
+				"$plymouth_conf"
+		else
+			printf '\n[Daemon]\nTheme=spinner\n' >> "$plymouth_conf"
+		fi
+	fi
+fi
+
+# Sem "splash" na linha de comando do kernel o plymouthd nem
+# mostra o tema. Acrescenta ao GRUB se ele já estiver
+# configurado e ainda não tiver; não mexe em outras opções
+# (quiet/loglevel ficam como o instalador/usuário deixou).
+grub_default=${IBEX_GRUB_DEFAULT:-/etc/default/grub}
+if [ -f "$grub_default" ] \
+	&& grep -q '^GRUB_CMDLINE_LINUX_DEFAULT=' "$grub_default" \
+	&& ! grep -q '^GRUB_CMDLINE_LINUX_DEFAULT=.*\<splash\>' "$grub_default"; then
+	sed -i 's/^\(GRUB_CMDLINE_LINUX_DEFAULT="[^"]*\)"/\1 splash"/' \
+		"$grub_default"
+fi
+
+# --- Repositório APK próprio (docs/repositorio-apk.md) ---
 # Só age se a config foi embutida no pacote no build
 # (IBEX_REPO_URL + IBEX_REPO_KEY_FILE definidos; ver APKBUILD).
 # Sem config embutida — o padrão enquanto não há URL pública —
-# este script não toca em nada.
-set -eu
-
+# esta parte não toca em nada.
 conf=/usr/share/ibex/repo.env
 [ -f "$conf" ] || exit 0
 # shellcheck disable=SC1090

@@ -14,7 +14,7 @@ profile_kde() {
 	# da RAM — pouco para o KDE (~3,6 GiB instalados): a instalação
 	# quebrava com "No space left on device" em máquinas de 5 GB.
 	# rootflags=size=90% libera a tmpfs até 90% da RAM.
-	kernel_cmdline="quiet loglevel=3 rootflags=size=90%"
+	kernel_cmdline="quiet loglevel=3 splash rootflags=size=90%"
 
 	# Pacotes incluídos na ISO. Para instalá-los no boot do live,
 	# liste-os também em /etc/apk/world no genapkovl-kde.sh.
@@ -39,7 +39,8 @@ profile_kde() {
 		openrc-settingsd openrc-settingsd-openrc
 		pipewire pipewire-pulse wireplumber alsa-utils
 		dolphin konsole kitty btop kate ark flameshot gwenview okular kcalc
-		kde-cli-tools kio-extras kio-admin kio-fuse discover discover-backend-apk discover-lang
+		kde-cli-tools kio-extras kio-admin kio-fuse discover discover-backend-apk discover-lang fastfetch
+		plymouth plymouth-themes plymouth-drm plymouth-openrc-plugin
 		firefox-esr
 		font-noto font-dejavu font-noto-emoji
 		lang musl-locales xdg-user-dirs kbd-bkeymaps

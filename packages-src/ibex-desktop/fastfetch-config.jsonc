@@ -1,11 +1,19 @@
 {
     // Ibex Linux: logo próprio no fastfetch, só o desenho sem
-    // texto abaixo (Wilson, 27/12/2026 21:18).
+    // texto abaixo (Wilson, 27/12/2026 21:18). Linha OS sem o
+    // "(base Alpine Linux 3.25)" do PRETTY_NAME (Wilson,
+    // 28/12/2026): nome + versão + arquitetura.
     "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
     "logo": {
         "type": "file",
         "source": "/usr/share/ibex/fastfetch-logo.txt",
         "color": { "1": "green", "2": "cyan" }
     },
-    "modules": ["title", "separator", "os", "host", "kernel", "uptime", "packages", "shell", "display", "de", "wm", "terminal", "cpu", "memory", "disk", "localip", "break", "colors"]
+    "modules": [
+        "title", "separator",
+        { "type": "os", "format": "{name} {version-id} {arch}" },
+        "host", "kernel", "uptime", "packages", "shell",
+        "display", "de", "wm", "terminal", "cpu", "memory",
+        "disk", "localip", "break", "colors"
+    ]
 }

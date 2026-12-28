@@ -4,7 +4,7 @@
 # Mantenha esta lista sincronizada com packages/kde-plasma.txt.
 pkgname=ibex-desktop
 pkgver=0.1.0
-pkgrel=13
+pkgrel=14
 pkgdesc="Ibex Linux: ambiente desktop KDE Plasma (meta-pacote)"
 url="https://ibex-linux.pages.dev/"
 arch="noarch"
@@ -32,6 +32,7 @@ depends="
 	dolphin konsole kitty btop kate ark flameshot gwenview okular kcalc
 	kde-cli-tools kio-extras kio-admin kio-fuse
 	discover discover-backend-apk discover-lang fastfetch
+	plymouth plymouth-themes plymouth-drm plymouth-openrc-plugin
 	firefox-esr
 	font-noto font-dejavu font-noto-emoji
 	lang musl-locales xdg-user-dirs kbd-bkeymaps
@@ -40,7 +41,9 @@ options="!check"
 # post-install: só age se a config do repositório próprio tiver
 # sido embutida no pacote (ver package() e docs/repositorio-apk.md).
 install="$pkgname.post-install"
-source="ibex-kickoff-icon fastfetch-logo.txt fastfetch-config.jsonc
+source="ibex-kickoff-icon ibex-prompt.sh
+	ibex-appstream-data.json ibex-featured.xml
+	fastfetch-logo.txt fastfetch-config.jsonc
 	icons/ibex-menu-dark-16.png icons/ibex-menu-dark-22.png
 	icons/ibex-menu-dark-24.png icons/ibex-menu-dark-32.png
 	icons/ibex-menu-dark-48.png icons/ibex-menu-dark-64.png
@@ -83,11 +86,19 @@ package() {
 	NoDisplay=true
 	OnlyShowIn=KDE;
 	EOF
-	# Prompt do bash com usuário/host/pasta: o bash interativo
-	# não-login (Kitty/Konsole) não lê /etc/bash/bashrc nesta
-	# mídia e nascia "bash-5.3$" pelado (foto do Wilson
-	# 27/12/2026). O skel cobre usuários novos; o instalador
-	# grava o mesmo na home do usuário criado.
+	# Prompt do bash com usuário/host/pasta (foto do Wilson
+	# 27-28/12/2026: "bash-5.3$" pelado no Kitty). O skel só
+	# cobre conta nova e o Home Manager pode assumir o
+	# ~/.bashrc, então o padrão também vai no nível do
+	# sistema: /etc/bash/ibex-prompt.sh (bash do Alpine lê
+	# /etc/bash/bashrc, que carrega /etc/bash/*.sh) e
+	# /etc/bashrc (bash com SYS_BASHRC=/etc/bashrc, ex. Nix).
+	# O script só troca o prompt padrão/fallback; PS1 do
+	# usuário no ~/.bashrc continua vencendo.
+	install -Dm644 "$srcdir/ibex-prompt.sh" \
+		"$pkgdir/etc/bash/ibex-prompt.sh"
+	install -Dm644 "$srcdir/ibex-prompt.sh" \
+		"$pkgdir/etc/bashrc"
 	install -d "$pkgdir/etc/skel"
 	cat > "$pkgdir/etc/skel/.bashrc" <<-'SKEL'
 	# Ibex Linux: prompt padrão do bash.
@@ -111,6 +122,19 @@ package() {
 		"$pkgdir/usr/share/ibex/fastfetch-logo.txt"
 	install -Dm644 "$srcdir/fastfetch-config.jsonc" \
 		"$pkgdir/etc/fastfetch/config.jsonc"
+	# Discover sem Flatpak (relato do Wilson na RC7,
+	# 28/12/2026): a Home abria "Unable to load applications"
+	# com a pesquisa funcionando. O backend APK do Alpine
+	# aponta o AppStream externo para edge+testing, que não
+	# é a série instalada; aqui vai o da série vigente
+	# (3.25, main+community, sem testing). E como o
+	# AppStream do Alpine não marca Featured, a Home ficava
+	# vazia sem Flathub: ibex-featured.xml acrescenta o kudo
+	# aos apps que já vêm no Ibex (merge="append").
+	install -Dm644 "$srcdir/ibex-appstream-data.json" \
+		"$pkgdir/usr/share/libdiscover/external-appstream-urls/ibex-appstream-data.json"
+	install -Dm644 "$srcdir/ibex-featured.xml" \
+		"$pkgdir/usr/share/app-info/xmls/ibex-featured.xml"
 	chmod 0644 "$pkgdir/etc/xdg/kwinrc" \
 		"$pkgdir/etc/xdg/autostart/ibex-kickoff-icon.desktop"
 
@@ -164,9 +188,12 @@ package() {
 }
 
 sha512sums="
-7ba9f94f30aff1e76691716e7336264caeb01af83f2abdd401db0112fdb25cc9b3f5c188d4941ef60832cce8ef49c0321753d49215a57dd79a4b0529a3178406  ibex-kickoff-icon
+787425670b0bb00fad097655a2f255528dbe7309783a5ead15c39f1cd5d25ca2fcbc2064ea04f1d6b8f8acba3f74126059d81d753b28c45b322f44f9128fcf4d  ibex-featured.xml
+3ee09667ef4e81dc6982cc81af38be847471d773dc4cfb420256e0f24ae0352f5a1e87477ae4445ea9184e415b56d225a200f2890c3df27517ee5b0edf9f558e  ibex-appstream-data.json
+84faf5f292446aa55167827da07badac3e0f503017f20b96ce863a6b85ee4087e0bd1d07fdcf0b23650fc2c059c94f5f121ee6d98ba56068b61616f43ffc827a  ibex-prompt.sh
+cd5e25c1a76e25deb7a65daa81730cbe613c1af753a2052e3bb33a4fff13656c184094bd96766f420df13efcf8f3047c44f625d39309eed59642fe9d057da361  ibex-kickoff-icon
 bb8f1b38beca33ddd85a6f777d57888887aea85e403a412330f40afd5d2af99ee2cb5e1af1ece8dc159d711907774e99ef0ee4a8ef8475adcacada82899cfd50  fastfetch-logo.txt
-7540b92f32f9f5a9710ec461be0456472890ed37d6607f36a7f6b374d2313c705ea661d08ac7404849cffd6b2916fa10e54809e96885632fb3d937b275918736  fastfetch-config.jsonc
+7afa48237bbbaae586bb6e7235643a1334f24764c4729fa1cc8456574f200a1ad04aa942241b10acf398e65a4ac61406047c328479362cfe97170484b0b5191b  fastfetch-config.jsonc
 2bde92f090f1c357d5ff3218cd0476558b7af1d5cb31a3aa5fa8f718872f74a53e5ed8ff07b2c99203848163981589e0784cecc6a857e2047c33ed4b7f4f4453  ibex-menu-dark-16.png
 73c3600848c9aa6baf331a5471f035b6b609191654afab9c462a5fdf54150545b61786ef1a48e39b2c581fce6f79e53a80d385a688a241162bc0f06d764f1901  ibex-menu-dark-22.png
 7c0893ba933074361bd349d9521e911cd57946267cc1694929db45aef5879e1c9193c93807e452a7e522ea943bc5742db3c5c3656e8cec8c98c1a0f310685149  ibex-menu-dark-24.png

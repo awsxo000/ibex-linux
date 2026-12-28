@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Ibex Linux: destaques da Home do Discover (backend APK, sem
+  Flatpak). O AppStream do Alpine não marca nenhum app como
+  Featured, e sem Flatpak/Flathub a Home do Discover abre com
+  "Unable to load applications" mesmo com a pesquisa
+  funcionando (relato do Wilson na RC7, 28/12/2026).
+  Componentes merge="append" só acrescentam o kudo Featured
+  aos metadados que já vêm do repositório; sem o componente
+  base, são descartados. Apps escolhidos: os que já vêm no
+  Ibex KDE. Manter os IDs em sincronia com os pacotes.
+-->
+<components version="0.12" origin="ibex">
+  <component type="desktop-application" merge="append">
+    <id>org.mozilla.firefox-esr</id>
+    <pkgname>firefox-esr</pkgname>
+    <kudos><kudo>Featured</kudo></kudos>
+  </component>
+  <component type="desktop-application" merge="append">
+    <id>org.kde.dolphin</id>
+    <pkgname>dolphin</pkgname>
+    <kudos><kudo>Featured</kudo></kudos>
+  </component>
+  <component type="desktop-application" merge="append">
+    <id>org.kde.kate</id>
+    <pkgname>kate</pkgname>
+    <kudos><kudo>Featured</kudo></kudos>
+  </component>
+  <component type="desktop-application" merge="append">
+    <id>org.kde.gwenview</id>
+    <pkgname>gwenview</pkgname>
+    <kudos><kudo>Featured</kudo></kudos>
+  </component>
+  <component type="desktop-application" merge="append">
+    <id>org.kde.okular</id>
+    <pkgname>okular</pkgname>
+    <kudos><kudo>Featured</kudo></kudos>
+  </component>
+  <component type="desktop-application" merge="append">
+    <id>org.kde.kcalc</id>
+    <pkgname>kcalc</pkgname>
+    <kudos><kudo>Featured</kudo></kudos>
+  </component>
+  <component type="desktop-application" merge="append">
+    <id>org.kde.konsole</id>
+    <pkgname>konsole</pkgname>
+    <kudos><kudo>Featured</kudo></kudos>
+  </component>
+</components>

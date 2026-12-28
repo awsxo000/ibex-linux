@@ -1,56 +1,133 @@
 #!/bin/sh
 # Ibex Linux (KDE): ícone próprio no botão do menu Kickoff,
-# seguindo o esquema de cores vigente — painel claro ->
-# quadrados pretos (ibex-menu-dark); painel escuro ->
-# quadrados claros (ibex-menu-light). Roda no login e vigia o
-# kdeglobals: trocar o tema depois do primeiro login troca a
-# variante junto (foto do Wilson 27/12/2026: variante clara
-# quase sumindo no painel claro). Se o usuário trocou o ícone
-# do Kickoff manualmente para outro que não os nossos, respeita
-# e sai sem tocar.
+# seguindo o tema vigente — painel claro -> quadrados escuros
+# (ibex-menu-dark); painel escuro -> quadrados claros
+# (ibex-menu-light). Regra do Wilson (27-28/12/2026): tema
+# claro, botão escuro; tema escuro, botão claro.
+#
+# A aplicação é feita no Plasma vivo, via D-Bus
+# (org.kde.PlasmaShell.evaluateScript): quem grava a config é
+# o próprio plasmashell. A versão anterior editava o
+# appletsrc com kwriteconfig6 e reiniciava o plasmashell —
+# ao sair, o plasmashell gravava a config que tinha em
+# memória por cima da edição, e o ícone voltava ao anterior
+# (RC7: ícone claro quase invisível no painel claro). Sem
+# D-Bus (Plasma parado), cai para o kwriteconfig6 no arquivo,
+# que é o caminho certo nesse caso.
+#
+# Se o usuário trocou o ícone do Kickoff manualmente para
+# outro que não os nossos nem o padrão, respeita e sai.
+#
+# Uso: ibex-kickoff-icon [--once]
+#   sem argumento: aplica no login e vigia a troca de tema.
+#   --once: aplica uma vez e sai (teste/manual).
 set -u
 applets="$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc"
 kdeglobals="$HOME/.config/kdeglobals"
 
+# Variante desejada. A fonte de verdade é a cor de fundo da
+# janela do esquema vigente ([Colors:Window] BackgroundNormal
+# no kdeglobals): funciona para qualquer esquema claro/escuro,
+# não só Breeze/BreezeDark. Sem essa cor (primeiro login, sem
+# kdeglobals), cai para o nome do ColorScheme; sem nenhum dos
+# dois, o padrão do KDE é claro -> botão escuro.
 desired_icon() {
-	if grep -qi '^ColorScheme=BreezeDark' "$kdeglobals" 2>/dev/null; then
-		echo "ibex-menu-light"
-	else
-		echo "ibex-menu-dark"
-	fi
-}
-
-# Seções [Containments][n][Applets][m] do applet Kickoff.
-kickoff_sections() {
-	awk '
-		/^\[Containments\]\[[0-9]+\]\[Applets\]\[[0-9]+\]$/ { section=$0 }
-		/^plugin=org\.kde\.plasma\.kickoff$/ { print section }
-	' "$applets" 2>/dev/null
-}
-
-current_icon() {
-	# Primeiro icon= dentro da configuração do Kickoff, se houver.
-	awk '
-		/^\[Containments\]\[[0-9]+\]\[Applets\]\[[0-9]+\]$/ { in_applet=0; section=$0 }
-		/^plugin=org\.kde\.plasma\.kickoff$/ { in_applet=1 }
-		in_applet && /^icon=/ { sub(/^icon=/, ""); print; exit }
-	' "$applets" 2>/dev/null
-}
-
-apply_icon() {
-	icon=$(desired_icon)
-	current=$(current_icon)
-	case "$current" in
-	"" | ibex-menu-dark | ibex-menu-light | org.kde.plasma.kickoff | start-here-kde | start-here) ;;
-	*)
-		# Ícone manual do usuário: não sobrescrever.
-		return 2
+	bg=$(awk '
+		/^\[Colors:Window\]/ { in_window=1; next }
+		/^\[/ { in_window=0 }
+		in_window && /^BackgroundNormal=/ {
+			sub(/^BackgroundNormal=/, ""); print; exit
+		}
+	' "$kdeglobals" 2>/dev/null)
+	case "$bg" in
+	[0-9]*,[0-9]*,[0-9]*)
+		r=${bg%%,*}; rest=${bg#*,}; g=${rest%%,*}; b=${rest#*,}
+		# Luminância aproximada (0-255): fundo escuro pede
+		# botão claro e vice-versa.
+		if [ $(( (r * 299 + g * 587 + b * 114) / 1000 )) -lt 128 ]; then
+			echo "ibex-menu-light"
+		else
+			echo "ibex-menu-dark"
+		fi
+		return
 		;;
 	esac
-	[ "$current" = "$icon" ] && return 1
-	kickoff_sections | while IFS= read -r section; do
-		containment=$(printf '%s' "$section" | sed -n 's/.*Containments\]\[\([0-9]*\)\].*/\1/p')
-		applet=$(printf '%s' "$section" | sed -n 's/.*Applets\]\[\([0-9]*\)\].*/\1/p')
+	scheme=$(sed -n 's/^ColorScheme=//p' "$kdeglobals" 2>/dev/null | head -n 1)
+	case "$scheme" in
+	*[Dd]ark*) echo "ibex-menu-light" ;;
+	*) echo "ibex-menu-dark" ;;
+	esac
+}
+
+# Aplica no Plasma vivo. Imprime o resultado do script:
+# "applied:<n>", "unchanged" ou "manual". Retorna != 0 se o
+# D-Bus/Plasma não responder.
+apply_via_plasma() {
+	icon=$1
+	# dbus-send vem no pacote dbus (já é dependência); qdbus6
+	# exigiria qt6-qttools só para isto.
+	command -v dbus-send >/dev/null 2>&1 || return 1
+	# O JS roda dentro do plasmashell: lê o ícone atual de
+	# cada Kickoff (painel e desktop), só substitui os nossos
+	# ou o padrão, e grava com writeConfig — o Plasma aplica
+	# na hora e persiste sozinho, sem reiniciar o painel.
+	js="
+var wanted = '$icon';
+var ours = ['', 'ibex-menu-dark', 'ibex-menu-light',
+	'org.kde.plasma.kickoff', 'start-here-kde', 'start-here',
+	'distributor-logo'];
+var changed = 0, manual = 0;
+function fix(widget) {
+	if (widget.type !== 'org.kde.plasma.kickoff') return;
+	widget.currentConfigGroup = ['General'];
+	var current = widget.readConfig('icon', '');
+	if (ours.indexOf(current) === -1) { manual++; return; }
+	if (current !== wanted) {
+		widget.writeConfig('icon', wanted);
+		changed++;
+	}
+}
+panels().forEach(function (panel) {
+	panel.widgets().forEach(fix);
+});
+desktops().forEach(function (desktop) {
+	desktop.widgets().forEach(fix);
+});
+manual > 0 && changed === 0 ? 'manual'
+	: changed > 0 ? 'applied:' + changed : 'unchanged';
+"
+	dbus-send --session --print-reply --reply-timeout=5000 \
+		--dest=org.kde.plasmashell /PlasmaShell \
+		org.kde.PlasmaShell.evaluateScript "string:$js" 2>/dev/null |
+		sed -n 's/^[[:space:]]*string "\(.*\)"$/\1/p'
+}
+
+# Fallback sem Plasma vivo: grava no appletsrc. Só substitui
+# ícone nosso/padrão; manual retorna 2 sem tocar.
+apply_via_file() {
+	icon=$1
+	[ -f "$applets" ] || return 1
+	current=$(awk '
+		/^\[Containments\]\[[0-9]+\]\[Applets\]\[[0-9]+\]$/ { in_applet=0 }
+		/^plugin=org\.kde\.plasma\.kickoff$/ { in_applet=1 }
+		in_applet && /^icon=/ { sub(/^icon=/, ""); print; exit }
+	' "$applets" 2>/dev/null)
+	case "$current" in
+	"" | ibex-menu-dark | ibex-menu-light | org.kde.plasma.kickoff | \
+	start-here-kde | start-here | distributor-logo) ;;
+	*) return 2 ;;
+	esac
+	[ "$current" = "$icon" ] && return 0
+	sections=$(awk '
+		/^\[Containments\]\[[0-9]+\]\[Applets\]\[[0-9]+\]$/ { section=$0 }
+		/^plugin=org\.kde\.plasma\.kickoff$/ { print section }
+	' "$applets" 2>/dev/null)
+	[ -n "$sections" ] || return 1
+	printf '%s\n' "$sections" | while IFS= read -r section; do
+		containment=$(printf '%s' "$section" |
+			sed -n 's/.*Containments\]\[\([0-9]*\)\].*/\1/p')
+		applet=$(printf '%s' "$section" |
+			sed -n 's/.*Applets\]\[\([0-9]*\)\].*/\1/p')
 		[ -n "$containment" ] && [ -n "$applet" ] || continue
 		kwriteconfig6 --file plasma-org.kde.plasma.desktop-appletsrc \
 			--group Containments --group "$containment" \
@@ -58,49 +135,46 @@ apply_icon() {
 			--group Configuration --group General \
 			--key icon "$icon"
 	done
-	return 0
 }
 
-reload_panel() {
-	kquitapp6 plasmashell >/dev/null 2>&1 || true
-	sleep 1
-	nohup plasmashell >/dev/null 2>&1 &
+# Aplica a variante desejada.
+# Retorna: 0 aplicado/já estava, 1 não conseguiu (tentar de
+# novo depois), 2 ícone manual do usuário (não insistir).
+apply_icon() {
+	icon=$(desired_icon)
+	result=$(apply_via_plasma "$icon") && [ -n "$result" ] || result=""
+	case "$result" in
+	applied:* | unchanged) return 0 ;;
+	manual) return 2 ;;
+	esac
+	apply_via_file "$icon"
 }
 
-# No primeiro login o autostart pode rodar antes de o Plasma
-# gravar o appletsrc: espera até ~30s pelo applet Kickoff.
-_tries=0
-while [ "$_tries" -lt 30 ]; do
-	if [ -f "$applets" ] && grep -q '^plugin=org\.kde\.plasma\.kickoff$' "$applets"; then
-		break
-	fi
-	sleep 1
-	_tries=$((_tries + 1))
-done
-[ -f "$applets" ] || exit 0
-rm -f "$HOME/.config/ibex-kickoff-icon.done"
-
-if apply_icon; then
-	reload_panel
+if [ "${1:-}" = "--once" ]; then
+	apply_icon
+	exit $?
 fi
 
-# Vigia a troca de tema na sessão: quando o ColorScheme muda,
-# reaplica a variante. Poll leve (3s) só neste arquivo pequeno;
-# sai se o usuário assumir o ícone manualmente.
-last_scheme=$(grep -i '^ColorScheme=' "$kdeglobals" 2>/dev/null || true)
+# Autostart: o Plasma pode ainda estar subindo no login.
+# Tenta até aplicar (ou desistir por ícone manual); depois
+# vigia o kdeglobals e reaplica quando o tema muda. Poll
+# leve (3s) só neste arquivo pequeno.
+last_scheme=""
 while true; do
-	sleep 3
-	scheme=$(grep -i '^ColorScheme=' "$kdeglobals" 2>/dev/null || true)
+	scheme=$(cat "$kdeglobals" 2>/dev/null | md5sum 2>/dev/null || echo none)
 	if [ "$scheme" != "$last_scheme" ]; then
-		last_scheme=$scheme
-		# Dá um instante para o Plasma terminar de aplicar o tema.
-		sleep 1
+		# Dá um instante para o Plasma terminar de aplicar
+		# o tema antes de ler as cores novas.
+		[ -n "$last_scheme" ] && sleep 1
 		apply_icon
 		rc=$?
-		if [ "$rc" -eq 0 ]; then
-			reload_panel
-		elif [ "$rc" -eq 2 ]; then
+		if [ "$rc" -eq 2 ]; then
 			exit 0
+		elif [ "$rc" -eq 0 ]; then
+			last_scheme=$scheme
 		fi
+		# rc=1: Plasma ainda não respondeu; tenta no
+		# próximo ciclo, sem marcar o tema como aplicado.
 	fi
+	sleep 3
 done
