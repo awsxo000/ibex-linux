@@ -9,7 +9,7 @@
 #   Não duplicamos a lista do KDE aqui: a fonte é mkimg.kde.sh +
 #   packages/kde-plasma.txt; ao mudar lá, este perfil herda.
 # - O que boota é só o ambiente do instalador: quem decide isso é o
-#   /etc/apk/world do genapkovl-installer.sh (cage + firefox-esr +
+#   /etc/apk/world do genapkovl-installer.sh (sway + firefox-esr +
 #   asap + NetworkManager), NÃO a lista apks. Plasma/SDDM/Dolphin
 #   estão na ISO, mas fora do world: não são instalados no boot.
 # - Acrescentamos em apks apenas: (a) o ambiente do instalador,
@@ -22,7 +22,7 @@
 #   do Ibex Linux, herdado da lista do KDE): make wallpapers-package.
 #
 # RAM: o world do instalador soma ~970 MiB instalados (medido pelo
-# índice APKINDEX da série estável atual do Alpine: firefox-esr ~266 MiB, llvm/mesa
+# índice APKINDEX do Alpine 3.25: firefox-esr ~266 MiB, llvm/mesa
 # ~225 MiB, firmwares Wi-Fi ~240 MiB, resto ~240 MiB), contra
 # ~2,9 GiB do live KDE. Com kernel/initramfs e o Firefox rodando,
 # o alvo realista é 2 GB de RAM; 1 GB não fecha com Firefox+Mesa+
@@ -43,13 +43,13 @@ profile_installer() {
 	# Substitui o rootflags=size=90% do perfil kde (ver nota de RAM
 	# acima). Sem outros parâmetros: console e módulos são os do
 	# profile_standard.
-	kernel_cmdline="rootflags=size=80%"
+	kernel_cmdline="quiet loglevel=3 rootflags=size=80%"
 
 	apks="$apks
 		asap
 		alpine-base openrc busybox-openrc linux-lts linux-firmware mkinitfs
 		grub grub-bios sfdisk
-		cage seatd seatd-openrc xkeyboard-config
+		sway seatd seatd-openrc xkeyboard-config
 		sgdisk lsblk findmnt blkid
 		wpa_supplicant wpa_supplicant-openrc
 		linux-firmware-intel linux-firmware-brcm

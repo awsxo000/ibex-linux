@@ -4,10 +4,10 @@
 # 1) WORLD DO BOOT (abaixo): instalado na RAM ao bootar a ISO.
 #    Espelhe em /etc/apk/world no profiles/genapkovl-netiso.sh e em
 #    "apks" no profiles/mkimg.netiso.sh. Estimativa ~1,1 GiB
-#    instalados (índice da série estável atual do Alpine); alvo 2 GB de RAM.
+#    instalados (índice Alpine v3.25); alvo 2 GB de RAM.
 #
 # 2) NÃO vai na ISO: o sistema de destino (KDE/GNOME e
-#    módulos) — baixa dos repositórios oficiais da série estável atual
+#    módulos) — baixa dos repositórios oficiais v3.25
 #    main+community durante a instalação. Rede obrigatória.
 #
 # 3) REPO LOCAL EMBUTIDO (apkovl, /usr/share/ibex/netiso-repo):
@@ -19,7 +19,7 @@
 # entraram em 25/12/2026: sem amdgpu o instalador pode ficar sem
 # aceleração/display correto em AMD; sem rtl_nic, sem rede cabeada
 # Realtek (e a netiso exige rede). Impacto medido no índice local
-# série estável usada na medição: amdgpu 30.981.875 B de .apk / 30.923.964 B instalados,
+# v3.25: amdgpu 30.981.875 B de .apk / 30.923.964 B instalados,
 # rtl_nic 81.021 B / 75.695 B — ~31 MB a mais na ISO e no world
 # em RAM. No sistema INSTALADO não muda nada: o backend já instala
 # o meta-pacote linux-firmware completo (common_packages).
@@ -62,12 +62,23 @@ dbus
 dbus-openrc
 seatd
 seatd-openrc
-cage
+sway
 xkeyboard-config
 kbd-bkeymaps
 mesa-dri-gallium
 firefox-esr
 font-noto
+font-noto-cjk
+font-noto-arabic
+font-noto-devanagari
+font-noto-bengali
+font-noto-tamil
+font-noto-telugu
+font-noto-thai
+font-noto-hebrew
+font-noto-ethiopic
+font-noto-georgian
+font-noto-armenian
 networkmanager
 networkmanager-openrc
 networkmanager-wifi

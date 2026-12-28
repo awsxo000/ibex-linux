@@ -49,7 +49,7 @@ ln -sf /usr/share/zoneinfo/America/Sao_Paulo "$tmp"/etc/localtime
 
 makefile root:root 0644 "$tmp"/etc/motd <<'EOF'
 
-  Ibex Linux 0.1.0 (KDE Plasma) — baseada em última versão estável do Alpine Linux
+  Ibex Linux 0.1.0 (KDE Plasma) — baseada em Alpine Linux 3.25
   Sistema live: nada é salvo no disco até você instalar.
   Para instalar: abra o Konsole e rode  setup-alpine
 
@@ -60,7 +60,7 @@ EOF
 # /etc/keymap ninguém cria no live (mesmo padrão installer/netiso).
 mkdir -p "$tmp"/etc/conf.d
 makefile root:root 0644 "$tmp"/etc/conf.d/loadkmap <<EOF
-KEYMAP="/usr/share/bkeymaps/br/br-abnt2.bmap.gz"
+KEYMAP="/usr/share/bkeymaps/br/br.bmap.gz"
 EOF
 
 # Idioma padrão pt_BR
@@ -277,6 +277,7 @@ plasma-workspace
 kwin
 kscreen
 powerdevil
+power-profiles-daemon
 systemsettings
 kinfocenter
 kmenuedit
@@ -342,6 +343,10 @@ okular
 kcalc
 kde-cli-tools
 kio-extras
+kio-admin
+discover
+discover-backend-apk
+discover-lang
 kio-fuse
 firefox-esr
 font-noto
@@ -388,4 +393,6 @@ rc_add savecache shutdown
 # Garante 0755 em todos os diretórios do overlay (ver nota do umask)
 find "$tmp" -type d -exec chmod 755 {} +
 
-tar -c -C "$tmp" etc | gzip -9n > "$HOSTNAME.apkovl.tar.gz"
+# mtime fixo antigo: VM com RTC local nao gera clock skew do OpenRC
+find "$tmp" -exec touch -h -d @1577836800 {} +
+tar --sort=name -c -C "$tmp" etc | gzip -9n > "$HOSTNAME.apkovl.tar.gz"

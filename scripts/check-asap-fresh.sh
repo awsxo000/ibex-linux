@@ -5,7 +5,7 @@
 # instalador mudou (descompasso real em 25/12/2026: frontend e
 # modules do tarball divergiam do checkout).
 #
-# Uso: ASAP_SRC=/caminho/do/ibex-installer sh scripts/check-asap-fresh.sh
+# Uso: ASAP_SRC=/caminho/do/asap sh scripts/check-asap-fresh.sh
 # Sem checkout acessível, avisa e sai 0 (build só com o repo/
 # local continua possível) — exceto com IBEX_REQUIRE_ASAP_SRC=1,
 # que transforma a ausência em erro. Com checkout e divergência,
@@ -13,12 +13,12 @@
 set -eu
 
 cd "$(dirname "$0")/.."
-ASAP_SRC="${ASAP_SRC:-$PWD/../ibex-installer}"
+ASAP_SRC="${ASAP_SRC:-$PWD/../asap}"
 TARBALL="packages-src/asap/asap-src.tar.gz"
 
 if [ ! -f "$TARBALL" ]; then
 	echo "ERRO: $TARBALL não existe." >&2
-	echo "Gere-o: make asap-package ASAP_SRC=/caminho/do/ibex-installer" >&2
+	echo "Gere-o: make asap-package ASAP_SRC=/caminho/do/asap" >&2
 	exit 1
 fi
 if [ ! -x "$ASAP_SRC/bin/asap" ]; then
@@ -29,7 +29,7 @@ if [ ! -x "$ASAP_SRC/bin/asap" ]; then
 	fi
 	echo "AVISO: checkout do ASAP não encontrado em '$ASAP_SRC';" >&2
 	echo "       frescura de $TARBALL NÃO conferida." >&2
-	echo "       Para conferir: ASAP_SRC=/caminho/do/ibex-installer sh scripts/check-asap-fresh.sh" >&2
+	echo "       Para conferir: ASAP_SRC=/caminho/do/asap sh scripts/check-asap-fresh.sh" >&2
 	exit 0
 fi
 

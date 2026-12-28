@@ -1,20 +1,24 @@
-# Build and generated output
+# Artefatos de build da distro
 out/
 repo/
-work/
 build/
-*.iso
-*.apk
-*.img
-*.qcow2
+work/
+aports/
+
+# Laboratório netiso 3.23 (make netiso-lab-323)
+out-lab323/
+work-lab323/
+aports-lab323/
+
+# Tarball de fontes gerado pelo make asap-package
+packages-src/asap/asap-src.tar.gz
+packages-src/asap/asap-src/
+
 *.log
-# Generated/local package sources
-packages-src/*/src/
-# Python/cache
+
+# Artefatos de execução/teste (nunca fonte)
 __pycache__/
 *.py[cod]
-# Local environment
-.env
-.env.*
-.DS_Store
-packages-src/*/*.tar.gz
+# Tarball antigo pré-renomeação (órfão: a fonte é
+# ibex-wallpapers-$pkgver.tar.gz; removido em 25/12/2026)
+packages-src/ibex-wallpapers/minha-distro-wallpapers-*.tar.gz

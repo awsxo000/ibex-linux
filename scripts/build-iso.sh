@@ -6,10 +6,99 @@ set -eu
 cd "$(dirname "$0")/.."
 . ./config.env
 
+# Diretórios do build, sobrescrevíveis pelo ambiente. Defaults
+# oficiais inalterados (out/, work/, aports/); o laboratório de
+# outra série (make netiso-lab-323) usa out/work/aports
+# SEPARADOS para nunca misturar cache/checkout com o oficial.
 OUTDIR="${OUTDIR:-$PWD/out}"
 WORKDIR="${WORKDIR:-$PWD/work}"
+APORTS_DIR="${APORTS_DIR:-$PWD/aports}"
+# Relativo = a partir da raiz da distro (o mkimage roda de
+# $APORTS_DIR/scripts; caminho relativo mudaria de sentido lá).
+case "$OUTDIR" in /*) ;; *) OUTDIR="$PWD/$OUTDIR" ;; esac
+case "$WORKDIR" in /*) ;; *) WORKDIR="$PWD/$WORKDIR" ;; esac
+case "$APORTS_DIR" in /*) ;; *) APORTS_DIR="$PWD/$APORTS_DIR" ;; esac
+# Os caminhos são interpolados no comando do mkimage (su/eval):
+# charset fechado, sem espaço/aspas/metacaractere de shell.
+for _dir in "$OUTDIR" "$WORKDIR" "$APORTS_DIR"; do
+	case "$_dir" in
+	*[!A-Za-z0-9._/-]*)
+		echo "ERRO: caminho de build com caractere não suportado: $_dir" >&2
+		echo "Use só [A-Za-z0-9._/-] em OUTDIR/WORKDIR/APORTS_DIR." >&2
+		exit 1 ;;
+	esac
+done
+case "$APORTS_DIR" in
+/|"$PWD"|"$OUTDIR"|"$WORKDIR")
+	echo "ERRO: APORTS_DIR '$APORTS_DIR' não pode ser a raiz da distro nem OUTDIR/WORKDIR." >&2
+	exit 1 ;;
+esac
+# Tag opcional do nome final da netiso (ex.: IBEX_ISO_TAG=lab323
+# -> ibex-netiso-<data>-lab323_<arch>.iso). Só netiso: nos outros
+# perfis o nome é do mkimage e a tag seria ignorada em silêncio.
+IBEX_ISO_TAG="${IBEX_ISO_TAG:-}"
+case "$IBEX_ISO_TAG" in
+"") ;;
+.*|-*|*..*|*[!A-Za-z0-9._-]*)
+	echo "ERRO: IBEX_ISO_TAG inválida '$IBEX_ISO_TAG' (esperado [A-Za-z0-9._-], sem começar com . ou - e sem ..)" >&2
+	exit 1 ;;
+*)
+	if [ "${#IBEX_ISO_TAG}" -gt 64 ]; then
+		echo "ERRO: IBEX_ISO_TAG com ${#IBEX_ISO_TAG} caracteres (máximo 64)" >&2
+		exit 1
+	fi
+	if [ "$PROFILE" != "netiso" ]; then
+		echo "ERRO: IBEX_ISO_TAG só se aplica ao perfil netiso (PROFILE='$PROFILE')." >&2
+		exit 1
+	fi ;;
+esac
 mkdir -p "$OUTDIR" "$WORKDIR" "$HOME/tmp"
 export TMPDIR="$HOME/tmp"
+
+# Higiene/contrato de release (Fase 0) CEDO, antes de qualquer
+# cache/clone/ISO: artefatos fora do pacote, contrato Nix e
+# coerência da série parametrizada (versão/branch/aports,
+# validada na janela da mídia, canal https ou loopback estrito
+# de laboratório). IBEX_ENABLE_NIX=1 sem hash auditado falha
+# aqui. Os valores são exportados para os genapkovl gravarem
+# /etc/conf.d/ibex-installer e o marcador /etc/ibex-netiso.
+IBEX_REQUIRE_ASAP_SRC="${IBEX_REQUIRE_ASAP_SRC:-0}" \
+	ASAP_SRC="${ASAP_SRC:-$PWD/../asap}" sh scripts/check-release-clean.sh
+export IBEX_ENABLE_NIX="${IBEX_ENABLE_NIX:-0}"
+export ASAP_NIX_INSTALLER_SHA256="${ASAP_NIX_INSTALLER_SHA256:-}"
+export IBEX_MEDIA_SERIES="${IBEX_MEDIA_SERIES:-$ALPINE_BRANCH}"
+export IBEX_VALIDATED_SERIES="${IBEX_VALIDATED_SERIES:-$ALPINE_BRANCH}"
+export IBEX_CHANNEL_URL="${IBEX_CHANNEL_URL:-}"
+
+# Stamp do workdir: o cache do mkimage (apkroot, seções) é da
+# série que o criou. Reaproveitar workdir de outra série (ex.:
+# cache oficial v3.25 num build lab v3.23) geraria bootstrap
+# híbrido em silêncio — recusa antes de tocar em qualquer
+# cache. Workdir legado sem stamp e com conteúdo também recusa
+# (série desconhecida): limpe o workdir ou use um separado.
+_stamp_file="$WORKDIR/.ibex-build-stamp"
+_stamp_expected="$(printf 'alpine_branch=%s\nrepo_main=%s\nrepo_community=%s\n' \
+	"$ALPINE_BRANCH" "$REPO_MAIN" "$REPO_COMMUNITY")"
+if [ -f "$_stamp_file" ]; then
+	_stamp_found="$(cat "$_stamp_file")"
+	if [ "$_stamp_found" != "$_stamp_expected" ]; then
+		echo "ERRO: workdir '$WORKDIR' é de outra série/repos; recusando reaproveitar o cache." >&2
+		echo "Stamp encontrado:" >&2
+		printf '%s\n' "$_stamp_found" | sed 's/^/  /' >&2
+		echo "Esperado para este build:" >&2
+		printf '%s\n' "$_stamp_expected" | sed 's/^/  /' >&2
+		echo "Use um WORKDIR separado para esta série ou limpe o workdir." >&2
+		exit 1
+	fi
+	echo "==> Workdir conferido pelo stamp ($ALPINE_BRANCH)"
+elif [ -n "$(ls -A "$WORKDIR" 2>/dev/null)" ]; then
+	echo "ERRO: workdir '$WORKDIR' tem cache sem stamp (série desconhecida); recusando reaproveitar." >&2
+	echo "Limpe o workdir ou use um WORKDIR separado (ex.: o do make netiso-lab-323)." >&2
+	exit 1
+else
+	printf '%s\n' "$_stamp_expected" > "$_stamp_file"
+	echo "==> Stamp do workdir registrado ($ALPINE_BRANCH em $WORKDIR)"
+fi
 
 # Contrato de release (Fase 0A): perfil com instalador exige o
 # checkout do ASAP (ASAP_SRC) para conferir frescura, documentação
@@ -19,7 +108,7 @@ export TMPDIR="$HOME/tmp"
 # permissiva é só o "make check-release" sem gerar ISO.
 case "$PROFILE" in
 installer|netiso)
-	ASAP_SRC="${ASAP_SRC:-$PWD/../ibex-installer}"
+	ASAP_SRC="${ASAP_SRC:-$PWD/../asap}"
 	if [ ! -d "$ASAP_SRC" ] \
 		|| [ ! -f "$ASAP_SRC/docs/MODULOS.md" ] \
 		|| [ ! -f "$ASAP_SRC/modules/nix-home-manager.toml" ] \
@@ -28,7 +117,7 @@ installer|netiso)
 		echo "ERRO: ASAP_SRC obrigatório para gerar ISO '$PROFILE'." >&2
 		echo "  ASAP_SRC='$ASAP_SRC' não é um checkout completo do ASAP" >&2
 		echo "  (esperado: backend/, frontend/, modules/ e docs/MODULOS.md)." >&2
-		echo "  Exemplo: make netiso-iso ASAP_SRC=/caminho/do/ibex-installer" >&2
+		echo "  Exemplo: make netiso-iso ASAP_SRC=/caminho/do/asap" >&2
 		exit 1
 	fi
 	export IBEX_REQUIRE_ASAP_SRC=1
@@ -58,7 +147,7 @@ kde|installer)
 esac
 if [ "$PROFILE" = "installer" ]; then
 	require_local_pkg asap \
-		"make asap-package ASAP_SRC=/caminho/do/ibex-installer  # e depois: make installer-iso"
+		"make asap-package ASAP_SRC=/caminho/do/asap  # e depois: make installer-iso"
 fi
 # Netiso: o repo local embutido no apkovl leva os pacotes próprios
 # (asap, wallpapers, meta desktop). Sem
@@ -66,7 +155,7 @@ fi
 # instrução certa, em vez de falhar no meio do mkimage.
 if [ "$PROFILE" = "netiso" ]; then
 	require_local_pkg asap \
-		"make asap-package ASAP_SRC=/caminho/do/ibex-installer  # e depois: make netiso-iso"
+		"make asap-package ASAP_SRC=/caminho/do/asap  # e depois: make netiso-iso"
 	require_local_pkg ibex-wallpapers "make wallpapers-package"
 	require_local_pkg ibex-desktop \
 		"sh scripts/build-local-repo.sh ibex-desktop"
@@ -80,18 +169,6 @@ installer|netiso)
 	IBEX_REQUIRE_ASAP_SRC=1 ASAP_SRC="$ASAP_SRC" sh scripts/check-asap-fresh.sh
 	;;
 esac
-
-# Higiene/contrato de release (Fase 0): artefatos gerados fora do
-# pacote e contrato Nix válido. IBEX_ENABLE_NIX=1 sem
-# ASAP_NIX_INSTALLER_SHA256 auditado em config.env falha AQUI,
-# antes de gerar a ISO. IBEX_ENABLE_NIX e o hash (vazio ou válido)
-# são exportados para os genapkovl gravarem sempre
-# /etc/conf.d/ibex-installer na mídia: é a fonte única runtime de
-# "Nix disponível nesta mídia" que o backend expõe à interface.
-IBEX_REQUIRE_ASAP_SRC="${IBEX_REQUIRE_ASAP_SRC:-0}" \
-	ASAP_SRC="${ASAP_SRC:-$PWD/../ibex-installer}" sh scripts/check-release-clean.sh
-export IBEX_ENABLE_NIX="${IBEX_ENABLE_NIX:-0}"
-export ASAP_NIX_INSTALLER_SHA256="${ASAP_NIX_INSTALLER_SHA256:-}"
 
 echo "==> Instalando ferramentas de build"
 # Sem root (ex.: AlpineX do Wilson, doas com senha) o apk add falha;
@@ -144,49 +221,52 @@ elif ls "$HOME"/.config/abuild/*.rsa >/dev/null 2>&1; then
 	BUILD_AS_ROOT=1
 fi
 
-if [ "$APORTS_BRANCH" = "latest-stable" ] || [ -z "$APORTS_BRANCH" ]; then
-	echo "==> Resolvendo a branch estável mais recente do aports"
-	APORTS_BRANCH="$(git ls-remote --heads https://gitlab.alpinelinux.org/alpine/aports.git \
-		| sed -n 's#.*refs/heads/\([0-9][0-9.]*-stable\)$#\1#p' \
-		| sort -Vu | tail -n 1)"
-	if [ -z "$APORTS_BRANCH" ]; then
-		echo "ERRO: não foi possível resolver uma branch *-stable do aports." >&2
-		exit 1
-	fi
-	echo "==> Branch aports selecionada: $APORTS_BRANCH"
+if [ -n "${APORTS_COMMIT:-}" ]; then
+	_aports_ref="@ $APORTS_COMMIT (pin)"
+else
+	_aports_ref="ponta da branch (sem pin)"
 fi
-
-echo "==> Baixando aports ($APORTS_BRANCH${APORTS_COMMIT:+ @ $APORTS_COMMIT})"
+echo "==> Aports em $APORTS_DIR ($APORTS_BRANCH, $_aports_ref)"
 # Pin (APORTS_COMMIT em config.env): build reproduzivel busca e
 # confere ESTE commit, nao a ponta movel da branch. Falha de fetch
 # NAO e mais silenciosa: ou e offline assumido
 # (IBEX_SKIP_APORTS_FETCH=1, copia local conferida contra o pin)
 # ou o build para -- antes, rede fora e erro real eram
 # indistinguiveis e a ISO saia com aports de idade incerta.
-if [ ! -d aports/.git ]; then
+if [ ! -d "$APORTS_DIR/.git" ]; then
+	if [ -d "$APORTS_DIR" ] && [ -n "$(ls -A "$APORTS_DIR" 2>/dev/null)" ]; then
+		echo "ERRO: APORTS_DIR '$APORTS_DIR' existe sem .git; recusando clonar por cima." >&2
+		echo "Aponte APORTS_DIR para um checkout do aports ou um diretório novo/vazio." >&2
+		exit 1
+	fi
+	if [ -n "${IBEX_SKIP_APORTS_FETCH:-}" ]; then
+		echo "ERRO: IBEX_SKIP_APORTS_FETCH=1 mas não há checkout em $APORTS_DIR (offline sem cópia local)." >&2
+		exit 1
+	fi
+	mkdir -p "$(dirname "$APORTS_DIR")"
 	git clone --depth=1 --branch "$APORTS_BRANCH" \
-		https://gitlab.alpinelinux.org/alpine/aports.git aports
+		https://gitlab.alpinelinux.org/alpine/aports.git "$APORTS_DIR"
 fi
 if [ -n "${IBEX_SKIP_APORTS_FETCH:-}" ]; then
 	echo "==> IBEX_SKIP_APORTS_FETCH: offline assumido, usando a copia local do aports"
 elif [ -n "${APORTS_COMMIT:-}" ]; then
-	if ! git -C aports fetch --depth=1 origin "$APORTS_COMMIT"; then
+	if ! git -C "$APORTS_DIR" fetch --depth=1 origin "$APORTS_COMMIT"; then
 		echo "ERRO: git fetch do commit fixado do aports falhou." >&2
 		echo "Sem rede? Assuma o offline explicitamente:" >&2
 		echo "  IBEX_SKIP_APORTS_FETCH=1 (copia local, conferida contra o pin)" >&2
 		exit 1
 	fi
-	git -C aports checkout -f FETCH_HEAD
+	git -C "$APORTS_DIR" checkout -f FETCH_HEAD
 else
-	if ! git -C aports fetch --depth=1 origin "$APORTS_BRANCH"; then
+	if ! git -C "$APORTS_DIR" fetch --depth=1 origin "$APORTS_BRANCH"; then
 		echo "ERRO: git fetch do aports ($APORTS_BRANCH) falhou." >&2
 		echo "Sem rede? IBEX_SKIP_APORTS_FETCH=1 usa a copia local." >&2
 		exit 1
 	fi
-	git -C aports checkout -f FETCH_HEAD
+	git -C "$APORTS_DIR" checkout -f FETCH_HEAD
 fi
 if [ -n "${APORTS_COMMIT:-}" ]; then
-	_aports_head="$(git -C aports rev-parse HEAD)"
+	_aports_head="$(git -C "$APORTS_DIR" rev-parse HEAD)"
 	if [ "$_aports_head" != "$APORTS_COMMIT" ]; then
 		echo "ERRO: aports em $_aports_head, pin e $APORTS_COMMIT." >&2
 		echo "Atualize o pin em config.env conscientemente ou" >&2
@@ -197,17 +277,17 @@ if [ -n "${APORTS_COMMIT:-}" ]; then
 fi
 
 echo "==> Instalando perfis customizados"
-cp profiles/mkimg.*.sh aports/scripts/
-cp profiles/genapkovl-*.sh aports/scripts/ 2>/dev/null || true
-chmod +x aports/scripts/genapkovl-*.sh 2>/dev/null || true
+cp profiles/mkimg.*.sh "$APORTS_DIR/scripts/"
+cp profiles/genapkovl-*.sh "$APORTS_DIR/scripts/" 2>/dev/null || true
+chmod +x "$APORTS_DIR"/scripts/genapkovl-*.sh 2>/dev/null || true
 
 # Netiso: monta o repositório local embutido onde o
 # genapkovl-netiso.sh o procura (./netiso-repo a partir de
-# aports/scripts, cwd do mkimage): pacotes próprios de repo/ +
+# $APORTS_DIR/scripts, cwd do mkimage): pacotes próprios de repo/ +
 # índice assinado e chaves públicas (builder).
 if [ "$PROFILE" = "netiso" ]; then
 	echo "==> Montando repositório local embutido da netiso"
-	NETISO_REPO="$PWD/aports/scripts/netiso-repo"
+	NETISO_REPO="$APORTS_DIR/scripts/netiso-repo"
 	rm -rf "$NETISO_REPO"
 	mkdir -p "$NETISO_REPO/$ARCH" "$NETISO_REPO/noarch" "$NETISO_REPO/keys"
 	cp repo/"$ARCH"/asap-*.apk "$NETISO_REPO/$ARCH/"
@@ -242,13 +322,13 @@ if [ -f "$PWD/repo/$ARCH/APKINDEX.tar.gz" ]; then
 fi
 
 echo "==> Gerando ISO do perfil '$PROFILE'"
-# O mkimage roda a partir de aports/scripts: ele procura o script do
+# O mkimage roda a partir de $APORTS_DIR/scripts: ele procura o script do
 # apkovl (genapkovl-<perfil>.sh) no diretório atual para calcular o
 # checksum da seção. Rodando de outro diretório, o checksum falha e o
 # cache de seções reaproveita um apkovl antigo sem perceber mudanças.
 # Valores já validados pelo check-release-clean.sh (0/1 e 64 hex
 # ou vazio): seguros para interpolar no comando via su.
-MKIMAGE_CMD="cd $PWD/aports/scripts && IBEX_ENABLE_NIX=$IBEX_ENABLE_NIX ASAP_NIX_INSTALLER_SHA256=$ASAP_NIX_INSTALLER_SHA256 sh mkimage.sh \
+MKIMAGE_CMD="cd $APORTS_DIR/scripts && IBEX_ENABLE_NIX=$IBEX_ENABLE_NIX ASAP_NIX_INSTALLER_SHA256=$ASAP_NIX_INSTALLER_SHA256 IBEX_MEDIA_SERIES=$IBEX_MEDIA_SERIES IBEX_VALIDATED_SERIES=$IBEX_VALIDATED_SERIES IBEX_CHANNEL_URL=$IBEX_CHANNEL_URL sh mkimage.sh \
 	--tag $ALPINE_BRANCH \
 	--outdir $OUTDIR \
 	--workdir $WORKDIR \
@@ -260,7 +340,7 @@ MKIMAGE_CMD="cd $PWD/aports/scripts && IBEX_ENABLE_NIX=$IBEX_ENABLE_NIX ASAP_NIX
 	--hostkeys"
 
 if [ "$(id -u)" = "0" ] && [ "$BUILD_AS_ROOT" = "0" ]; then
-	chown -R build:abuild "$PWD" "$OUTDIR" "$WORKDIR" 2>/dev/null || true
+	chown -R build:abuild "$PWD" "$OUTDIR" "$WORKDIR" "$APORTS_DIR" 2>/dev/null || true
 	su build -c "export TMPDIR=/home/build/tmp && mkdir -p /home/build/tmp && $MKIMAGE_CMD"
 else
 	# Rodando como root (ex.: chroot via bubblewrap, onde o su não troca
@@ -295,11 +375,13 @@ fi
 
 # Nome final com a identidade da distro: o mkimage nomeia
 # alpine-<perfil>-<versão>_<arch>.iso; a netiso sai como
-# ibex-netiso-<data>_<arch>.iso.
+# ibex-netiso-<data>_<arch>.iso, ou com IBEX_ISO_TAG opcional
+# ibex-netiso-<data>-<tag>_<arch>.iso (ex.: -lab323, para a ISO
+# de laboratório nunca se confundir com a oficial do mesmo dia).
 if [ "$PROFILE" = "netiso" ]; then
 	for _iso in "$OUTDIR"/alpine-netiso-*.iso; do
 		[ -f "$_iso" ] || continue
-		mv "$_iso" "$OUTDIR/ibex-netiso-$(date +%Y%m%d)_$ARCH.iso"
+		mv "$_iso" "$OUTDIR/ibex-netiso-$(date +%Y%m%d)${IBEX_ISO_TAG:+-$IBEX_ISO_TAG}_$ARCH.iso"
 	done
 fi
 

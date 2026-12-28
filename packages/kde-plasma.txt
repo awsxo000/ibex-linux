@@ -1,4 +1,4 @@
-# Lista CURADA de pacotes do KDE Plasma 6.8 (série estável atual do Alpine)
+# Lista CURADA de pacotes do KDE Plasma 6.8 (Alpine 3.25)
 # Não usamos o meta-pacote plasma-desktop-meta do Alpine: listamos cada
 # componente para controlar exatamente o que entra na distro.
 # Espelhe em profiles/mkimg.kde.sh (apks) e no world do genapkovl-kde.sh.
@@ -11,6 +11,10 @@ plasma-workspace
 kwin
 kscreen
 powerdevil
+# Perfis de energia do Plasma: daemon D-Bus net.hadess.PowerProfiles
+# (sem ele, "perfil de energia indisponível"). Alpine 3.25 community
+# 0.30-r1; sem subpacote -openrc, ativação pelo serviço D-Bus do pacote.
+power-profiles-daemon
 systemsettings
 kinfocenter
 kmenuedit
@@ -96,6 +100,12 @@ okular
 kcalc
 kde-cli-tools
 kio-extras
+kio-admin
+# Loja sempre presente no KDE (Wilson 27/12/2026): Discover +
+# backend APK; backend Flatpak entra com o Flatpak.
+discover
+discover-backend-apk
+discover-lang
 kio-fuse
 firefox-esr
 
@@ -108,3 +118,4 @@ musl-locales
 xdg-user-dirs
 # Mapa de console ABNT2 do loadkmap (KEYMAP=/usr/share/bkeymaps/...)
 kbd-bkeymaps
+fastfetch

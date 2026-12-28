@@ -6,10 +6,10 @@
 # Diferença essencial para o perfil "installer" (offline): aqui NÃO
 # chamamos profile_kde — a lista "apks" NÃO acumula o repositório
 # offline do sistema. Só entra na ISO o ambiente de boot do
-# instalador (cage + Firefox + ASAP + NetworkManager + firmwares de
+# instalador (sway + Firefox + ASAP + NetworkManager + firmwares de
 # rede + ferramentas de disco/boot), que é também o world do
 # genapkovl-netiso.sh. O sistema de destino vem dos repositórios
-# oficiais da série estável atual (main+community) na hora da instalação; por isso a
+# oficiais v3.25 (main+community) na hora da instalação; por isso a
 # rede é obrigatória e o instalador bloqueia sem ela.
 #
 # Pacotes próprios NÃO vão em "apks": o
@@ -20,7 +20,7 @@
 # a partir de repo/), que o backend
 # adiciona como repositório ao instalar no disco de destino.
 #
-# Tamanho estimado (índice da série estável usada na rodada de 24/12/2026): fechamento dos apks
+# Tamanho estimado (índice v3.25, 24/12/2026): fechamento dos apks
 # abaixo ~649 MiB de .apk (274 pacotes, já com kernel e firmwares de
 # Wi-Fi); ISO total ~1,0–1,15 GiB com boot/EFI/modloop e o repo
 # embutido (~11 MiB) — cabe num arquivo do GitHub Releases (<2 GiB),
@@ -37,7 +37,7 @@ profile_netiso() {
 
 	# Mesmo teto de tmpfs do perfil installer (world ~1,1 GiB
 	# instalados, dominado por Firefox/Mesa/firmwares).
-	kernel_cmdline="rootflags=size=80%"
+	kernel_cmdline="quiet loglevel=3 rootflags=size=80%"
 
 	# Só o ambiente de boot do instalador + ferramentas. Espelho
 	# documentado em packages/netiso.txt; o subconjunto instalado
@@ -48,7 +48,7 @@ profile_netiso() {
 		alpine-base openrc busybox-openrc linux-lts linux-firmware-none
 		mkinitfs alpine-keys ca-certificates curl
 		grub grub-bios grub-efi efibootmgr syslinux sfdisk
-		cage seatd seatd-openrc xkeyboard-config
+		sway seatd seatd-openrc xkeyboard-config
 		sgdisk lsblk findmnt blkid parted
 		wpa_supplicant wpa_supplicant-openrc
 		networkmanager networkmanager-openrc networkmanager-wifi
@@ -61,7 +61,7 @@ profile_netiso() {
 		linux-firmware-realtek linux-firmware-amdgpu
 		linux-firmware-rtl_nic
 		eudev eudev-openrc dbus dbus-openrc
-		mesa-dri-gallium firefox-esr font-noto
+		mesa-dri-gallium firefox-esr font-noto font-noto-cjk font-noto-arabic font-noto-devanagari font-noto-bengali font-noto-tamil font-noto-telugu font-noto-thai font-noto-hebrew font-noto-ethiopic font-noto-georgian font-noto-armenian
 		lang musl-locales tzdata chrony doas
 		cryptsetup e2fsprogs e2fsprogs-extra dosfstools
 		xfsprogs btrfs-progs f2fs-tools

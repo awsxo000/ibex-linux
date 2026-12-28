@@ -26,11 +26,15 @@ Embute (perfil `netiso`, `profiles/mkimg.netiso.sh` +
   `asap`, `ibex-wallpapers` e o meta
   `ibex-desktop`;
 - chaves públicas em `/etc/apk/keys` (builder) e o marcador `/etc/ibex-netiso`
-  (`netiso=1`, `local_repo=...`); o serviço do ASAP sobe com
-  `ASAP_NETISO=1`.
+  (`netiso=1`, `local_repo=...`, `media_series=...`,
+  `validated_series=...`, `channel_url=...`); o serviço do ASAP
+  sobe com `ASAP_NETISO=1`.
 
-Baixa na instalação, dos repositórios oficiais da **série estável atual
-main+community**: todo o sistema de destino do ambiente escolhido
+Baixa na instalação, dos repositórios oficiais **main+community
+da série estável validada resolvida no preflight** (netiso
+contínua, `docs/netiso-continua.md` — hoje v3.25 embutida, canal
+controlado do Ibex quando hospedado; nunca `latest-stable`):
+todo o sistema de destino do ambiente escolhido
 (base + KDE/GNOME + módulos do ASAP). Estimativas do estudo:
 KDE ~1,83 GiB, GNOME ~1,54 GiB de download de pacotes apk. Desde
 24/12/2026 (decisão do Wilson após o OBS faltar na grade do
@@ -41,7 +45,7 @@ nascer completo no primeiro login; o `asap-firstboot` ficou só
 como fallback se um módulo falhar no meio. A instalação demora
 mais (o download que era escondido no primeiro boot passa para a
 tela de instalação, com progresso no log). O sistema instalado
-aponta só para os repositórios estáveis da série atual.
+aponta só para os repositórios estáveis v3.25.
 
 ## Rede é obrigatória
 
@@ -54,7 +58,7 @@ perder a configuração, e o aviso de novo na confirmação final.
 
 ## Tamanho estimado
 
-Medido sobre os índices oficiais da série usada na medição (24/12/2026): o fechamento
+Medido sobre os índices oficiais v3.25 (24/12/2026): o fechamento
 dos `apks` do perfil soma **~649 MiB de `.apk`** (274 pacotes, já
 com kernel e firmwares); o apkovl com o repo embutido mediu
 **12 MB** gerado de verdade. Com boot/EFI/modloop, a ISO deve
@@ -70,7 +74,7 @@ Pré-requisitos: os mesmos da ISO offline (ambiente Alpine com
 `abuild` configurado, ASAP compilado ao lado).
 
 ```sh
-make -C ../ibex-installer build
+make -C ../asap build
 make asap-package          # asap no repo local
 make wallpapers-package    # wallpapers no repo local
 make desktop-package       # meta desktop no repo local

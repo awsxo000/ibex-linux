@@ -2,10 +2,10 @@
 
 O projeto vive em **dois repositórios**:
 
-- [`alpinora-linux`](https://github.com/awsxo000/ibex-linux) — a
+- [`alpinora-linux`](https://github.com/awsxo000/alpinora-linux) — a
   distro: perfis mkimage, listas curadas de pacotes, APKBUILDs próprios,
   scripts de build/teste e documentação.
-- [`asap`](https://github.com/awsxo000/ibex-installer) — o nosso instalador
+- [`asap`](https://github.com/awsxo000/asap) — o nosso instalador
   próprio, em repo separado; a distro o consome como pacote `.apk` no
   repositório local da ISO.
 
@@ -28,15 +28,15 @@ Pré-requisitos: ambiente Alpine com ferramentas de build e `abuild`
 configurado (chave própria), Rust/cargo do Alpine.
 
 Clone os dois repos lado a lado (o `Makefile` procura o ASAP em
-`../ibex-installer` por padrão; fora disso, passe `ASAP_SRC=/caminho/do/ibex-installer`):
+`../asap` por padrão; fora disso, passe `ASAP_SRC=/caminho/do/asap`):
 
 ```sh
-git clone https://github.com/awsxo000/ibex-linux
-git clone https://github.com/awsxo000/ibex-installer
-cd ibex-linux
+git clone https://github.com/awsxo000/alpinora-linux
+git clone https://github.com/awsxo000/asap
+cd alpinora-linux
 
-# 1. Compilar o instalador (gera ../ibex-installer/bin/asap)
-make -C ../ibex-installer build
+# 1. Compilar o instalador (gera ../asap/bin/asap)
+make -C ../asap build
 
 # 2. Empacotar ASAP e wallpapers no repositório local repo/
 make asap-package

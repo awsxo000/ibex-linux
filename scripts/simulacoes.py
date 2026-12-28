@@ -23,7 +23,7 @@ home-manager switch, e instala app do Flathub, provando que aparece.
 Sem cenário = todos, em sequência.
 Saída: DIR/<cenario>.log, screenshots .ppm (+ OCR .txt), tabela.md
 """
-import json, os, shutil, socket, struct, subprocess, sys, tarfile, time, urllib.request, urllib.error, uuid, zlib
+import hashlib, json, os, shutil, socket, struct, subprocess, sys, tarfile, time, urllib.request, urllib.error, uuid, zlib
 
 PASS = "simulacao123"
 MODULES = ["audio", "bluetooth", "energy-swap", "fonts",
@@ -124,25 +124,28 @@ def prep_alongside_disk(path, size_gb=40):
     os.remove(esp_img)
 
 class VM:
-    def __init__(self, work, name, disk, iso, port, net=True):
+    def __init__(self, work, name, disk, iso, port, net=True, bios=False):
         self.dir = os.path.join(work, name); os.makedirs(self.dir, exist_ok=True)
         self.mon = os.path.join(self.dir, "monitor.sock"); self.port = port
-        vars_src = next(p for p in ("/usr/share/qemu/edk2-x86_64-vars.fd", "/usr/share/qemu/edk2-i386-vars.fd") if os.path.exists(p))
-        self.vars = os.path.join(self.dir, "vars.fd")
-        # Preserva NVRAM entre instalação e reboot: sobrescrever apaga a
-        # entrada EFI criada pelo grub-install (alongside caía em PXE).
-        if not os.path.exists(self.vars): shutil.copy(vars_src, self.vars)
+        self.bios = bios
+        if not bios:
+            vars_src = next(p for p in ("/usr/share/qemu/edk2-x86_64-vars.fd", "/usr/share/qemu/edk2-i386-vars.fd") if os.path.exists(p))
+            self.vars = os.path.join(self.dir, "vars.fd")
+            # Preserva NVRAM entre instalação e reboot: sobrescrever apaga a
+            # entrada EFI criada pelo grub-install (alongside caía em PXE).
+            if not os.path.exists(self.vars): shutil.copy(vars_src, self.vars)
         netdev = f"user,id=net0,hostfwd=tcp:127.0.0.1:{port}-:{GUEST_PORT}" + ("" if net else ",restrict=on")
         cmd = ["qemu-system-x86_64", "-enable-kvm", "-cpu", "host",
                "-m", "4096", "-smp", "4", "-display", "none",
-               "-monitor", f"unix:{self.mon},server,nowait",
+               "-monitor", f"unix:{self.mon},server,nowait"] + ([] if bios else [
                "-drive", "file=/usr/share/qemu/edk2-x86_64-code.fd,format=raw,if=pflash,readonly=on",
-               "-drive", f"file={self.vars},format=raw,if=pflash",
+               "-drive", f"file={self.vars},format=raw,if=pflash"]) + [
                "-drive", f"file={disk},format=raw,if=virtio",
                "-device", "virtio-net-pci,netdev=net0", "-netdev", netdev,
                # -vga std: o QEMU da AlpineX não tem virtio-gpu-pci
                "-vga", "std", "-device", "qemu-xhci", "-device", "usb-tablet"]
         if iso: cmd += ["-cdrom", iso, "-boot", "d"]
+        elif bios: cmd += ["-boot", "c"]
         self.proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL,
                                      stderr=open(os.path.join(self.dir, "qemu.log"), "w"))
     def monitor(self, cmd):
@@ -275,7 +278,7 @@ def scenario(name, iso, work, idx, keep):
         if name == "alongside": prep_alongside_disk(disk)
         else:
             with open(disk, "wb") as f: f.truncate(40 << 30)
-        vm = VM(work, name, disk, iso, 18080 + idx, net=(name != "sem-rede"))
+        vm = VM(work, name, disk, iso, 18080 + idx, net=(name != "sem-rede"), bios=name.endswith("-bios"))
         try:
             log(logf, "VM subiu, esperando API…"); vm.wait_api()
             st, disks = vm.api("GET", "/api/installer/disks")
@@ -318,25 +321,43 @@ def scenario(name, iso, work, idx, keep):
                 if time.time() - t0 > 3600: raise TimeoutError("instalação > 1h")
             st, jlog = vm.api("GET", f"/api/jobs/{job['id']}/log")
             open(os.path.join(work, name, "job.log"), "w").write(json.dumps(jlog)[:200000])
-            vm.shot("02-fim-instalacao")
+            time.sleep(8); vm.shot("02-fim-instalacao")
+            def _h(lbl):
+                pp = os.path.join(work, name, lbl + ".ppm")
+                return hashlib.sha256(open(pp, "rb").read()).hexdigest()[:12] if os.path.exists(pp) else "ausente"
+            log(logf, f"capturas sha256[:12] 01={_h('01-instalador')} 02={_h('02-fim-instalacao')} "
+                      f"unicas={_h('01-instalador') != _h('02-fim-instalacao')} "
+                      "(02 é a tela do instalador após o job via API; a prova do fim é o job.log)")
             if j.get("status") != "succeeded":
                 raise RuntimeError(f"job {j.get('status')}: {str(j)[:400]}")
         finally:
             vm.stop()
         # Reboot sem ISO: login tem que aparecer (LUKS pede senha 2x)
-        vm = VM(work, name, disk, None, 18080 + idx)
+        vm = VM(work, name, disk, None, 18080 + idx, bios=name.endswith("-bios"))
         try:
-            for wait in (45, 30, 30):
-                time.sleep(wait); vm.shot(f"03-boot-{wait}")
-                if name == "xfs-luks":
-                    vm.type_text(PASS + "\n")
+            markers = ("simula", "senha", "password", "entrar", "sign in", "hibernar", "desligar")
+            login_ok = False
+            for i in range(16):
+                time.sleep(45 if i == 0 else 15)
+                vm.shot("03-boot" if i == 0 else f"03-boot-{i}")
+                if name == "xfs-luks" and i in (0, 2):
+                    vm.type_text(PASS + "\n"); time.sleep(5); vm.shot(f"03-luks-{i}")
+                txt = os.path.join(work, name, ("03-boot" if i == 0 else f"03-boot-{i}") + ".txt")
+                ocr_i = open(txt, errors="replace").read().lower() if os.path.exists(txt) else ""
+                if any(m in ocr_i for m in markers):
+                    login_ok = True; log(logf, f"login detectado por OCR na tentativa {i}")
+                    break
             vm.shot("04-login")
+            def _h2(lbl):
+                pp = os.path.join(work, name, lbl + ".ppm")
+                return hashlib.sha256(open(pp, "rb").read()).hexdigest()[:12] if os.path.exists(pp) else "ausente"
+            log(logf, f"captura 04-login sha256[:12]={_h2('04-login')} login_ocr={login_ok}")
             ocr = ""
             txt = os.path.join(work, name, "04-login.txt")
             if os.path.exists(txt): ocr = open(txt, errors="replace").read()
             log(logf, "OCR login: " + " ".join(ocr.split())[:300])
             result, detail = "OK", "job succeeded + reboot até tela de login (screenshot/OCR)"
-            if name.endswith("-swap") or name in ("manual-home", "alongside"):
+            if name.endswith("-swap") or name in ("manual-home", "alongside", "pos-login"):
                 # Prova no sistema instalado: tty2, login e comandos.
                 # Espera o login gráfico subir antes de trocar de tty.
                 time.sleep(45); vm.shot("04b-login-espera")
@@ -357,7 +378,12 @@ def scenario(name, iso, work, idx, keep):
                 vm.type_text("export PAGER=cat\n"); time.sleep(2)
                 vm.type_text("clear\n"); time.sleep(1)
                 # Um comando por linha: ';' e '/' mudam no ABNT2 do guest.
-                for cmd in ("swapon --show", "free -m", "df -h", "lsblk"):
+                cmds = ("swapon --show", "free -m", "df -h", "lsblk")
+                if name == "pos-login":
+                    cmds = ("cat /etc/conf.d/keymaps", "cat /etc/locale.conf",
+                            "ip -br a", "cat /etc/resolv.conf",
+                            "rc-status -a", "swapon --show")
+                for cmd in cmds:
                     vm.type_text(cmd + "\n"); time.sleep(2)
                 time.sleep(3); vm.shot("05-prova-swap-disco")
                 txt = os.path.join(work, name, "05-prova-swap-disco.txt")

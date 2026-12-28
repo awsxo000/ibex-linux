@@ -1,9 +1,9 @@
-.PHONY: iso installer-iso netiso-iso asap-package wallpapers-package desktop-package check-asap check-desktop-sync check-release require-asap-src iso-chroot test clean
+.PHONY: iso installer-iso netiso-iso netiso-lab-323 asap-package wallpapers-package desktop-package check-asap check-desktop-sync check-release require-asap-src iso-chroot test clean
 
 # O instalador (ASAP) vive em repositório próprio
-# (github.com/awsxo000/ibex-installer). Clone os dois lado a lado e o padrão
-# ../ibex-installer funciona; fora disso, aponte ASAP_SRC para o checkout.
-ASAP_SRC ?= $(CURDIR)/../ibex-installer
+# (github.com/awsxo000/asap). Clone os dois lado a lado e o padrão
+# ../asap funciona; fora disso, aponte ASAP_SRC para o checkout.
+ASAP_SRC ?= $(CURDIR)/../asap
 
 # Build dentro de um ambiente Alpine (host/container/chroot já Alpine)
 # Perfil padrão vem de config.env; sobrescreva com PROFILE=<perfil>.
@@ -25,7 +25,7 @@ require-asap-src:
 		echo "  ASAP_SRC='$(ASAP_SRC)' não é um checkout completo do ASAP" >&2; \
 		echo "  (esperado: backend/, frontend/, modules/ e docs/MODULOS.md)." >&2; \
 		echo "  Aponte para o checkout e tente de novo, por exemplo:" >&2; \
-		echo "    make netiso-iso ASAP_SRC=/caminho/do/ibex-installer" >&2; \
+		echo "    make netiso-iso ASAP_SRC=/caminho/do/asap" >&2; \
 		echo "  Sem gerar ISO, a auditoria isolada é: make check-release" >&2; \
 		exit 1; \
 	fi
@@ -43,6 +43,38 @@ installer-iso: require-asap-src check-asap check-release
 # Desenho/tamanho: docs/netiso.md.
 netiso-iso: require-asap-src check-asap check-release
 	PROFILE=netiso IBEX_REQUIRE_ASAP_SRC=1 ASAP_SRC="$(ASAP_SRC)" sh scripts/build-iso.sh
+
+# Netiso de LABORATÓRIO 3.23 (prova da netiso contínua,
+# docs/netiso-continua.md): mídia antiga de propósito — bootstrap
+# 3.23, série validada EMBUTIDA v3.23 e canal servido só em
+# loopback (http://127.0.0.1:18080/canal.txt, dentro da VM/host
+# de teste; NENHUMA hospedagem pública). O canal lab publica
+# validated_series=v3.25 para provar que mídia 2 séries atrás
+# instala a série validada atual. Defaults oficiais (3.25 + pin
+# do aports) NÃO mudam: tudo aqui é ambiente do alvo, com
+# APORTS_COMMIT= vazio (ponta da 3.23-stable; o pin default é da
+# série oficial), out/work/aports separados dos oficiais e tag
+# lab323 no nome final. Reconfirme o patch vigente da série
+# 3.23 antes de buildar e ajuste a variável se tiver avançado:
+#   make netiso-lab-323 NETISO_LAB323_ALPINE_VERSION=3.23.<patch>
+NETISO_LAB323_ALPINE_VERSION ?= 3.23.8
+NETISO_LAB323_ENV = PROFILE=netiso \
+	ALPINE_VERSION="$(NETISO_LAB323_ALPINE_VERSION)" \
+	ALPINE_BRANCH=v3.23 \
+	APORTS_BRANCH=3.23-stable \
+	APORTS_COMMIT= \
+	IBEX_MEDIA_SERIES=v3.23 \
+	IBEX_VALIDATED_SERIES=v3.23 \
+	IBEX_CHANNEL_URL=http://127.0.0.1:18080/canal.txt \
+	IBEX_ISO_TAG=lab323 \
+	OUTDIR="$(CURDIR)/out-lab323" \
+	WORKDIR="$(CURDIR)/work-lab323" \
+	APORTS_DIR="$(CURDIR)/aports-lab323" \
+	IBEX_REQUIRE_ASAP_SRC=1 \
+	ASAP_SRC="$(ASAP_SRC)"
+netiso-lab-323: require-asap-src check-asap
+	$(NETISO_LAB323_ENV) sh scripts/check-release-clean.sh
+	$(NETISO_LAB323_ENV) sh scripts/build-iso.sh
 
 # Frescura do tarball do ASAP vs checkout (ASAP_SRC): falha se o
 # instalador mudou e o pacote nao foi regenerado. Sem checkout
@@ -79,7 +111,7 @@ desktop-package: check-desktop-sync
 asap-package:
 	@if [ -z "$(ASAP_SRC)" ]; then \
 		echo "ERRO: informe o checkout do ASAP:"; \
-		echo "  make asap-package ASAP_SRC=/caminho/do/ibex-installer"; \
+		echo "  make asap-package ASAP_SRC=/caminho/do/asap"; \
 		exit 1; \
 	fi
 	@if [ ! -x "$(ASAP_SRC)/bin/asap" ]; then \
@@ -138,4 +170,4 @@ test:
 	sh scripts/test-qemu.sh
 
 clean:
-	rm -rf work aports build/rootfs
+	rm -rf work aports work-lab323 aports-lab323 build/rootfs

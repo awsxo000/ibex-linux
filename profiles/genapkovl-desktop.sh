@@ -45,7 +45,7 @@ ln -sf /usr/share/zoneinfo/America/Sao_Paulo "$tmp"/etc/localtime
 
 makefile root:root 0644 "$tmp"/etc/motd <<'EOF'
 
-  Ibex Linux 0.1.0 (Desktop) — baseada em última versão estável do Alpine Linux
+  Ibex Linux 0.1.0 (Desktop) — baseada em Alpine Linux 3.25
   Sistema live: nada é salvo no disco até você instalar.
   Para instalar: abra um terminal e rode  setup-alpine
 
@@ -189,4 +189,6 @@ rc_add savecache shutdown
 
 find "$tmp" -type d -exec chmod 755 {} +
 
-tar -c -C "$tmp" etc | gzip -9n > "$HOSTNAME.apkovl.tar.gz"
+# mtime fixo antigo: VM com RTC local nao gera clock skew do OpenRC
+find "$tmp" -exec touch -h -d @1577836800 {} +
+tar --sort=name -c -C "$tmp" etc | gzip -9n > "$HOSTNAME.apkovl.tar.gz"

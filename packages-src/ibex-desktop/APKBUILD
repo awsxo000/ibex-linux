@@ -4,13 +4,14 @@
 # Mantenha esta lista sincronizada com packages/kde-plasma.txt.
 pkgname=ibex-desktop
 pkgver=0.1.0
-pkgrel=5
+pkgrel=13
 pkgdesc="Ibex Linux: ambiente desktop KDE Plasma (meta-pacote)"
 url="https://ibex-linux.pages.dev/"
 arch="noarch"
 license="MIT"
 depends="
 	plasma-desktop plasma-workspace kwin kscreen powerdevil
+	power-profiles-daemon
 	systemsettings kinfocenter kmenuedit
 	sddm sddm-openrc sddm-weston weston-shell-kiosk
 	weston-backend-drm sddm-breeze sddm-kcm
@@ -29,7 +30,8 @@ depends="
 	openrc-settingsd openrc-settingsd-openrc
 	pipewire pipewire-pulse wireplumber alsa-utils
 	dolphin konsole kitty btop kate ark flameshot gwenview okular kcalc
-	kde-cli-tools kio-extras kio-fuse
+	kde-cli-tools kio-extras kio-admin kio-fuse
+	discover discover-backend-apk discover-lang fastfetch
 	firefox-esr
 	font-noto font-dejavu font-noto-emoji
 	lang musl-locales xdg-user-dirs kbd-bkeymaps
@@ -38,9 +40,80 @@ options="!check"
 # post-install: só age se a config do repositório próprio tiver
 # sido embutida no pacote (ver package() e docs/repositorio-apk.md).
 install="$pkgname.post-install"
+source="ibex-kickoff-icon fastfetch-logo.txt fastfetch-config.jsonc
+	icons/ibex-menu-dark-16.png icons/ibex-menu-dark-22.png
+	icons/ibex-menu-dark-24.png icons/ibex-menu-dark-32.png
+	icons/ibex-menu-dark-48.png icons/ibex-menu-dark-64.png
+	icons/ibex-menu-dark-128.png icons/ibex-menu-dark-256.png
+	icons/ibex-menu-light-16.png icons/ibex-menu-light-22.png
+	icons/ibex-menu-light-24.png icons/ibex-menu-light-32.png
+	icons/ibex-menu-light-48.png icons/ibex-menu-light-64.png
+	icons/ibex-menu-light-128.png icons/ibex-menu-light-256.png
+	icons/ibex-logo-16.png icons/ibex-logo-22.png
+	icons/ibex-logo-24.png icons/ibex-logo-32.png
+	icons/ibex-logo-48.png icons/ibex-logo-64.png
+	icons/ibex-logo-128.png icons/ibex-logo-256.png
+	icons/ibex-logo-512.png
+	"
 builddir="$srcdir"
 
 package() {
+	# Personalização KDE do Ibex (Wilson, 27/12/2026; só KDE,
+	# sem tema global): ícone próprio do menu Kickoff em duas
+	# variantes (quadrados pretos p/ painel claro, claros p/
+	# painel escuro) + autostart que aplica e segue a troca
+	# de tema na sessão;
+	# efeito Wobbly Windows ligado por padrão via cascata
+	# /etc/xdg/kwinrc (intensidade padrão do KWin, leve).
+	for variant in dark light; do
+		for size in 16 22 24 32 48 64 128 256; do
+			install -Dm644 "$srcdir/ibex-menu-$variant-$size.png" \
+				"$pkgdir/usr/share/icons/hicolor/${size}x${size}/apps/ibex-menu-$variant.png"
+		done
+	done
+	install -Dm755 "$srcdir/ibex-kickoff-icon" \
+		"$pkgdir/usr/libexec/ibex-kickoff-icon"
+	install -d "$pkgdir/etc/xdg/autostart"
+	cat > "$pkgdir/etc/xdg/autostart/ibex-kickoff-icon.desktop" <<-EOF
+	[Desktop Entry]
+	Type=Application
+	Name=Ibex: ícone do menu
+	Exec=/usr/libexec/ibex-kickoff-icon
+	X-KDE-autostart-after=panel
+	NoDisplay=true
+	OnlyShowIn=KDE;
+	EOF
+	# Prompt do bash com usuário/host/pasta: o bash interativo
+	# não-login (Kitty/Konsole) não lê /etc/bash/bashrc nesta
+	# mídia e nascia "bash-5.3$" pelado (foto do Wilson
+	# 27/12/2026). O skel cobre usuários novos; o instalador
+	# grava o mesmo na home do usuário criado.
+	install -d "$pkgdir/etc/skel"
+	cat > "$pkgdir/etc/skel/.bashrc" <<-'SKEL'
+	# Ibex Linux: prompt padrão do bash.
+	case $- in *i*) ;; *) return;; esac
+	PS1='\u@\h:\w\$ '
+	SKEL
+	chmod 0644 "$pkgdir/etc/skel/.bashrc"
+	install -d "$pkgdir/etc/xdg"
+	cat > "$pkgdir/etc/xdg/kwinrc" <<-EOF
+	# Gerenciado pelo Ibex Linux (KDE): Wobbly Windows por padrão.
+	[Plugins]
+	wobblywindowsEnabled=true
+	EOF
+	# Logo Ibex do sistema (os-release LOGO=ibex-logo, página
+	# Sobre do KInfoCenter) + fastfetch com logo próprio.
+	for size in 16 22 24 32 48 64 128 256 512; do
+		install -Dm644 "$srcdir/ibex-logo-$size.png" \
+			"$pkgdir/usr/share/icons/hicolor/${size}x${size}/apps/ibex-logo.png"
+	done
+	install -Dm644 "$srcdir/fastfetch-logo.txt" \
+		"$pkgdir/usr/share/ibex/fastfetch-logo.txt"
+	install -Dm644 "$srcdir/fastfetch-config.jsonc" \
+		"$pkgdir/etc/fastfetch/config.jsonc"
+	chmod 0644 "$pkgdir/etc/xdg/kwinrc" \
+		"$pkgdir/etc/xdg/autostart/ibex-kickoff-icon.desktop"
+
 	# Só Plasma (Wayland) no seletor do SDDM: o Weston é o compositor
 	# do greeter (sddm-weston) e o pacote dele instala
 	# weston.desktop em /usr/share/wayland-sessions. O SDDM passa a
@@ -89,3 +162,34 @@ package() {
 			"$pkgdir/usr/share/ibex/keys/$(basename "$IBEX_REPO_KEY_FILE")"
 	fi
 }
+
+sha512sums="
+7ba9f94f30aff1e76691716e7336264caeb01af83f2abdd401db0112fdb25cc9b3f5c188d4941ef60832cce8ef49c0321753d49215a57dd79a4b0529a3178406  ibex-kickoff-icon
+bb8f1b38beca33ddd85a6f777d57888887aea85e403a412330f40afd5d2af99ee2cb5e1af1ece8dc159d711907774e99ef0ee4a8ef8475adcacada82899cfd50  fastfetch-logo.txt
+7540b92f32f9f5a9710ec461be0456472890ed37d6607f36a7f6b374d2313c705ea661d08ac7404849cffd6b2916fa10e54809e96885632fb3d937b275918736  fastfetch-config.jsonc
+2bde92f090f1c357d5ff3218cd0476558b7af1d5cb31a3aa5fa8f718872f74a53e5ed8ff07b2c99203848163981589e0784cecc6a857e2047c33ed4b7f4f4453  ibex-menu-dark-16.png
+73c3600848c9aa6baf331a5471f035b6b609191654afab9c462a5fdf54150545b61786ef1a48e39b2c581fce6f79e53a80d385a688a241162bc0f06d764f1901  ibex-menu-dark-22.png
+7c0893ba933074361bd349d9521e911cd57946267cc1694929db45aef5879e1c9193c93807e452a7e522ea943bc5742db3c5c3656e8cec8c98c1a0f310685149  ibex-menu-dark-24.png
+5f78558f2c115cb238b9ffc1206c0642a2f3a95e2f7cfb5c0d0de180098fe22eeed96a4befacf7a5c29601c199d075c155c3739b577dcba5ade8184ca097b545  ibex-menu-dark-32.png
+df5751325d8e2904eeae2e796e1321993ff55daab54138df57c6fcff4a91029b5aefd558fd9896f23b0c78e59618d83fc6d3adeca7f8b80498a77008c889c577  ibex-menu-dark-48.png
+4e363fb16bb6d8fe452cbae48e0f8a2e0996ace35eaaf93b1a2205328345722dcfb9328f5b681247f4a2062fb2f25522ec9fd24d51617475995f99fc5f90d16a  ibex-menu-dark-64.png
+53b237c32a3b404b6a9889fa11dc32164d50f507f86312b6d326dab46bfddfc9d279189728f471ef3115ee3b380f32c65a111452114ebf22271940a8036d53dd  ibex-menu-dark-128.png
+7bd9a6f286d32a646a4bf3c8d72dfca2212ce5c1225cd481d8faa55bb01cf152570d653ce6ad11ac0fb71ce1315fc63e522e3440cdd4ba5b8ea1ea0afd2a05a8  ibex-menu-dark-256.png
+ca4ef4642cd930ebf48308f7dddca19cee9ab7b3711413c044af1855c730bdbddf7a6114d1f02b72b2ac9d9ab27df8bc8403d7cf056d91362b2f3ce85a5becee  ibex-menu-light-16.png
+171094291cf1242e4237ac6179b365fe2d4157e79e37cb79f0913e630f314fabb467224ddb757a4f44dd3864e3fa57eca3a324e2921ef4fd1b4e63079f6874a8  ibex-menu-light-22.png
+d6de4dd16aa80b12a1d35ab8907a0feab2b4ef06dfa455f299d6c3bd955b2584aa50eaa0d8c596eeacd06cba2221f1a9a2ff07aa9272be170612af16ffb480e8  ibex-menu-light-24.png
+920fdc3ebce7868e35a130dccdf35d6f9abc3f77bd4ea4b89e0fbdc79ac05cdfac096c29886b3dd8d1a87ad6b6b4f8df7f137256836f6b2437e9dbb677cf4877  ibex-menu-light-32.png
+c80eb69f8c70e2c2f77fb885a4489c5278c322cc97a38cf0f87d32db632fc682c44dbad411f2061dbc55cc510898640f8b9b869aebd3d62fe097d924475a525e  ibex-menu-light-48.png
+d4c0117d1d66f3e6c264a89579bac2b1439b92d62fa42b3e7ac62999031b32cbd2cd1a14aebdb3a39324df99ef5b8101ba78191655a105a7989910491cdeb506  ibex-menu-light-64.png
+1b6f2e36d6a41af184561f07e97d6829cd53ce1bfb6e48cfc7e028179a9386c61ded03e3494a7de0576b3935f8f57448d116ccb4f7a67b6823667f622c8a862f  ibex-menu-light-128.png
+51869db319164c337a984d99085eb0dd462d6bf35b9f002bbb1145d1dfb30aa775bc445b73b53f56307dba31e15837f544c0a2a2b319911a57eb20fd1303d401  ibex-menu-light-256.png
+e5a648633a72ce415a87fa25c57f92ed4ead39d1e3d88bcd670e51a39ea0e2995fff22fc4fb7af893674ba9bf0d87c23452373957e1ebbcc4db8b439b9f70cec  ibex-logo-16.png
+2c0664b25ff920d12610d8afeb08fb4847642a32be8f5281e74ff05764f1f4245abb3a1ddcd474bc7ef05c76e13bfba3be0dd69c46a899dbd6b0f465c680a9ce  ibex-logo-22.png
+e520d0abfbe6fc18171e582d7a7d3bbba39730d208e8a076eae996e174535c5cf732004f5767488cf6de8be1ab52b7024777880ed9bab90eb3f9d5b64ebd5a62  ibex-logo-24.png
+96f46ea700a202cbdeeab61ae273984beb52657793acfb6fc57b2e77b07d8a7d9b396e79ea92e7895950bf2a709e4cd7b3bcaa91be03cdf3ac3da252822cb78e  ibex-logo-32.png
+5e12a1e02ee315a891999154c295f1e531cc48dfd5b2f21d9bf09361b2e8e1340c68dc5d25ee70651dc114b73a2fd4747dd8b7c268a97644d8bc98eb8c44b749  ibex-logo-48.png
+af3deb64987e6f1ed736ab0d788174abce397ba2258185212c7bf88b6ab1a259abe2fa28f72ba4fb4da1c037afc49c720ee2dd6adb8d2588c3976a731da83ce8  ibex-logo-64.png
+7e735b647e9ec44ead4c81c244be8f0abbe45e3d9d0b51f9f3af84cf2b51a721b146fd4d8a9d3e51eb688f44a6ec91da54ca9add817647e40bf7f1b0bf9dc27e  ibex-logo-128.png
+869f368c2175eb0999bb0393f5bbadb835d6a139892e24afd14802cb5295a4de5465de3ce6a4ed6e8e5345046d3d262cf5e99570b355fedbf2b5c64cf78056f1  ibex-logo-256.png
+2432ebef301ef769cc6470273492a984d42c949499904ef43190165ea19857fcab4217af96376b28a1d105178c4d302dd898ed2adfccb76c8fb4710ca1b1f03b  ibex-logo-512.png
+"

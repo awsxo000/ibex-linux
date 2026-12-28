@@ -226,7 +226,7 @@ próxima ISO.
   (`mkimg.*`) e listas `packages/*.txt` (installer, netiso e KDE);
   `genapkovl-kde.sh` corrigido de `keymap="/etc/keymap/..."` (variável
   minúscula e caminho que ninguém cria) para
-  `KEYMAP="/usr/share/bkeymaps/br/br-abnt2.bmap.gz"`, mesmo padrão
+  `KEYMAP="/usr/share/bkeymaps/br/br.bmap.gz"`, mesmo padrão
   installer/netiso. A troca de teclado na interface aplica na sessão
   e no console na hora (backend do ASAP).
 - Microcode no sistema instalado: `intel-ucode` entrou na base
@@ -242,3 +242,37 @@ próxima ISO.
   `docs/secure-boot-e-microcode.md` e `docs/repositorio-apk.md`.
 - Sem ISO nova nesta rodada; prova em VM/hardware na próxima
   (teclado do instalador, bateria, `dmesg | grep microcode`).
+
+## Manifesto de evidências + matriz de interrupção (26/12/2026)
+
+Ferramentas/docs, sem tocar backend/frontend, sem ISO nova:
+
+- `scripts/manifesto-evidencias.py` (na distro, porque o ZIP de
+  troca cruza distro+ASAP+capturas): gera/verifica o
+  `MANIFESTO.txt` da raiz de todo ZIP e fecha o ZIP na ordem
+  relatório final → manifesto → ZIP → anúncio externo com
+  SHA-256 do ZIP e do manifesto. Manifesto sem hash próprio nem
+  do ZIP; seção mecânica em formato `sha256sum -c` com caminhos
+  relativos únicos; hashes de arquivo fora do ZIP em seção
+  separada; evidências com artefato/fontes/ambiente/comando/
+  pré-condições/esperado/classificação
+  PROVADO/SIMULADO/NÃO TESTADO/o que não foi provado, e campo
+  "substituído" no topo. Verificação imprime OK/FAILED por
+  arquivo e fecha `TOTAL: n OK: x FAILED: y`; seção mecânica (ou
+  de evidências/hashes externos) vazia é inválida. Protocolo em
+  `docs/manifesto-evidencias.md`.
+- Testes locais em diretório temporário
+  (`scripts/test-manifesto-evidencias.py`): 18/18, incluindo
+  `sha256sum -c` real, adulteração de arquivo e de ZIP, seção
+  vazia, duplicado/absoluto, ordem violada e anúncio externo.
+  PROVADO só nesse ambiente; uso numa entrega real ao Manus
+  segue NÃO TESTADO até a próxima rodada fechar ZIP com a
+  ferramenta e o anúncio ser conferido do outro lado.
+- `docs/matriz-interrupcao-instalacao.md`: checkpoints 1
+  (preflight, disco intacto) a 5 (bootloader/verify), estado
+  provável e recuperação suportada — do checkpoint 2 em diante,
+  reformatar do zero, sem retomada automática nem aproveitamento
+  de sistema parcial — e a prova de bootloader exigida (UEFI/
+  BIOS/LUKS/ao lado, boot sem mídia até o login, duas vezes).
+  É matriz/plano: classificação NÃO TESTADO em VM e hardware
+  até ser executada e registrada como evidência em manifesto.

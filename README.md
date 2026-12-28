@@ -4,7 +4,7 @@ O Alpine Linux, pronto para o desktop — leve, estável e limpo.
 Em desenvolvimento (alfa, sem download público ainda).
 Site: https://ibex-linux.pages.dev/
 
-O Ibex Linux é uma distribuição desktop baseada na **última versão estável do Alpine Linux**
+O Ibex Linux é uma distribuição desktop baseada no **Alpine Linux 3.25**
 (x86_64, OpenRC, musl, apk), com **KDE Plasma** (padrão) ou **GNOME**,
 escolhidos durante a instalação — o mais limpo possível, mas completo:
 temas padrão do ambiente, ferramentas fundamentais bem integradas ao
@@ -37,10 +37,13 @@ em `docs/`.
 ## Repositórios
 
 - **Este repo** — a distro: perfis mkimage, listas curadas, APKBUILDs
-  próprios, scripts e docs.
-- [`asap`](https://github.com/awsxo000/ibex-installer): o ASAP (assistente) e o
+  próprios, scripts e docs. O repositório no GitHub ainda se chama
+  [`awsxo000/alpinora-linux`](https://github.com/awsxo000/alpinora-linux)
+  (nome anterior à renomeação para Ibex Linux em 24/12/2026; renomear
+  o repositório é decisão pendente do Wilson — a URL acima é a real).
+- [`asap`](https://github.com/awsxo000/asap): o ASAP (assistente) e o
   Ibex Installer, desenvolvidos em repo separado e consumidos aqui
-  como pacote (`make asap-package ASAP_SRC=/caminho/do/ibex-installer`).
+  como pacote (`make asap-package ASAP_SRC=/caminho/do/asap`).
 - Repositório APK próprio publicado por HTTPS: ainda não existe
   infraestrutura/URL; o ponto de configuração e o plano estão em
   `docs/repositorio-apk.md` (variáveis vazias por padrão).
@@ -51,16 +54,16 @@ Clone os dois repos lado a lado e siga
 [`docs/estrutura-e-build.md`](docs/estrutura-e-build.md):
 
 ```sh
-git clone https://github.com/awsxo000/ibex-linux
-git clone https://github.com/awsxo000/ibex-installer
-cd ibex-linux
-make -C ../ibex-installer build
+git clone https://github.com/awsxo000/alpinora-linux
+git clone https://github.com/awsxo000/asap
+cd alpinora-linux
+make -C ../asap build
 make asap-package && make wallpapers-package && make desktop-package
 make netiso-iso
 ```
 
 `make netiso-iso`/`installer-iso` exigem o checkout do ASAP
-(`ASAP_SRC`, padrão `../ibex-installer`): sem ele, nenhum ISO do instalador é
+(`ASAP_SRC`, padrão `../asap`): sem ele, nenhum ISO do instalador é
 gerado. Com ele, conferem antes se o tarball do ASAP corresponde ao
 checkout (`scripts/check-asap-fresh.sh`) e a higiene/contrato de
 release (`scripts/check-release-clean.sh`): se o instalador mudou e
@@ -69,9 +72,15 @@ gerar ISO com instalador velho. Auditoria isolada da distro, sem
 gerar ISO, é `make check-release` (sem `ASAP_SRC`, avisa e confere
 só a distro).
 
+Laboratório da netiso contínua (mídia antiga 3.23 de propósito,
+canal só em loopback, sem hospedagem pública):
+`make netiso-lab-323` — desenho e matriz de prova em
+`docs/netiso-continua.md`. Não é mídia oficial nem download.
+
 ## Documentação
 
 - `docs/netiso.md` — ISO mínima que baixa o sistema (KDE/GNOME)
+- `docs/netiso-continua.md` — série estável validada resolvida no preflight, janela de validade da mídia, nunca híbrido
 - `docs/controle-de-pacotes.md` — lista curada e repositório próprio
 - `docs/repositorio-apk.md` — repositório HTTPS: plano e configuração
 - `docs/secure-boot-e-microcode.md` — Secure Boot e microcode
@@ -79,7 +88,5 @@ só a distro).
 - `docs/instalador-direto.md` — desenho da ISO instaladora direta
 - `docs/estudo-agama-instalador.md` — estudo do Agama e plano do instalador
 - `docs/idiomas-e-teclados-agama.md` — cobertura de idiomas/teclados
-
-## Política da base Alpine
-
-O Ibex não é preso a uma versão específica do Alpine no texto público. A política é acompanhar a última série estável do Alpine disponível no momento da construção da mídia. O canal `latest-stable` é resolvido no build, enquanto a série efetivamente usada em cada instalação deve ser registrada e mantida coerente — nunca misturada silenciosamente com outra série. Relatórios históricos podem citar a versão que foi testada naquela rodada.
+- `docs/manifesto-evidencias.md` — `MANIFESTO.txt` em todo ZIP de entrega: ordem relatório final → manifesto → ZIP → anúncio externo, seção mecânica `sha256sum -c`, ferramenta em `scripts/manifesto-evidencias.py`
+- `docs/matriz-interrupcao-instalacao.md` — interrupção nos checkpoints 1–5, recuperação reformatando do zero e prova de bootloader (matriz/plano, ainda NÃO TESTADO)
