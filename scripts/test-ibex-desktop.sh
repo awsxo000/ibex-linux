@@ -36,7 +36,12 @@ assert_not_contains() { # desc texto trecho
 	esac
 }
 
-# --- Kickoff: variante pela cor de fundo / nome do esquema ---
+# --- Kickoff: Breeze decide a cor, script só migra ---
+# breeze (painel claro) -> quadrados escuros; breeze-dark
+# (painel escuro) -> claros, como start-here-kde nos dois
+# temas de ícones. Temas globais declaram painel+ícones
+# casados. O script não lê mais o kdeglobals: só migra o
+# ícone antigo/padrão para start-here-kde.
 mkdir -p "$TMP/bin" "$TMP/home/.config"
 cat > "$TMP/bin/dbus-send" <<'EOF'
 #!/bin/sh
@@ -50,8 +55,7 @@ printf '%s\n' "$*" >> "$STUB_LOG"
 EOF
 chmod +x "$TMP/bin/dbus-send" "$TMP/bin/kwriteconfig6"
 
-kickoff_once() { # kdeglobals-conteúdo -> log do stub
-	printf '%s\n' "$1" > "$TMP/home/.config/kdeglobals"
+kickoff_once() {
 	: > "$TMP/stub.log"
 	HOME="$TMP/home" PATH="$TMP/bin:/usr/bin:/bin" \
 		STUB_LOG="$TMP/stub.log" \
@@ -60,42 +64,17 @@ kickoff_once() { # kdeglobals-conteúdo -> log do stub
 	cat "$TMP/stub.log"
 }
 
-out=$(kickoff_once '[General]
-ColorScheme=Breeze
-[Colors:Window]
-BackgroundNormal=239,240,241')
-assert_contains "tema claro -> botão escuro" "$out" "ibex-menu-dark"
+out=$(kickoff_once)
+assert_contains "migra p/ start-here-kde via Plasma" "$out" \
+	"var wanted = 'start-here-kde'"
 assert_contains "aplica via Plasma (evaluateScript)" "$out" \
 	"org.kde.PlasmaShell.evaluateScript"
-
-out=$(kickoff_once '[General]
-ColorScheme=BreezeDark
-[Colors:Window]
-BackgroundNormal=42,46,50')
-assert_contains "tema escuro -> botão claro" "$out" "ibex-menu-light"
-
-out=$(kickoff_once '[General]
-ColorScheme=MeuTemaEscuro')
-assert_contains "esquema *Dark* sem cores -> botão claro" "$out" \
-	"ibex-menu-light"
-
-out=$(kickoff_once '[General]
-ColorScheme=Breeze')
-assert_contains "Breeze sem cores -> botão escuro" "$out" "ibex-menu-dark"
-
-out=$(printf '' > "$TMP/home/.config/kdeglobals"
-	: > "$TMP/stub.log"
-	HOME="$TMP/home" PATH="$TMP/bin:/usr/bin:/bin" \
-		STUB_LOG="$TMP/stub.log" sh "$PKG/ibex-kickoff-icon" --once
-	cat "$TMP/stub.log")
-assert_contains "sem kdeglobals (1º login) -> botão escuro" "$out" \
-	"ibex-menu-dark"
+assert_not_contains "sem variante por esquema de cores" "$out" \
+	"wanted = 'ibex-menu"
 
 # Ícone manual: Plasma responde "manual", script sai com 2
 # e não cai para edição de arquivo.
-out=$(printf '[General]\nColorScheme=Breeze\n' \
-		> "$TMP/home/.config/kdeglobals"
-	: > "$TMP/stub.log"
+out=$(: > "$TMP/stub.log"
 	HOME="$TMP/home" PATH="$TMP/bin:/usr/bin:/bin" \
 		STUB_LOG="$TMP/stub.log" STUB_RESULT=manual \
 		sh "$PKG/ibex-kickoff-icon" --once
@@ -117,13 +96,39 @@ plugin=org.kde.plasma.kickoff
 [Containments][1][Applets][2][Configuration][General]
 icon=ibex-menu-light
 EOF
-printf '[General]\nColorScheme=Breeze\n' > "$TMP/home/.config/kdeglobals"
 : > "$TMP/stub.log"
 HOME="$TMP/home" PATH="$TMP/bin:/usr/bin:/bin" STUB_LOG="$TMP/stub.log" \
 	sh "$PKG/ibex-kickoff-icon" --once
 out=$(cat "$TMP/stub.log")
-assert_contains "fallback sem Plasma corrige o arquivo" "$out" \
-	"--key icon ibex-menu-dark"
+assert_contains "fallback migra o arquivo p/ start-here-kde" "$out" \
+	"--key icon start-here-kde"
+
+# Arquivos do Breeze: cor fixa certa em cada tema, defaults
+# com painel+ícones casados, replaces p/ sobrescrever.
+apkbuild=$(cat "$PKG/APKBUILD")
+assert_contains "replaces cobre breeze-icons/plasma-workspace" \
+	"$apkbuild" 'replaces="discover-backend-apk breeze-icons plasma-workspace"'
+assert_contains "start-here-kde instalado nos dois temas" "$apkbuild" \
+	'/usr/share/icons/$theme/places/$size/start-here-kde.svg'
+assert_contains "breeze = quadrados escuros (#1d1b1d)" \
+	"$(cat "$PKG/icons/start-here-kde-breeze.svg")" 'stroke="#1d1b1d"'
+assert_contains "breeze-dark = quadrados claros (#f2f2f2)" \
+	"$(cat "$PKG/icons/start-here-kde-breeze-dark.svg")" 'stroke="#f2f2f2"'
+assert_not_contains "sem ColorScheme-Text (cor fixa)" \
+	"$(cat "$PKG/icons/start-here-kde-breeze.svg" \
+		"$PKG/icons/start-here-kde-breeze-dark.svg")" "ColorScheme-Text"
+light_defaults=$(cat "$PKG/breeze-lookandfeel-light.defaults")
+assert_contains "Breeze claro: painel breeze-light" \
+	"$light_defaults" "name=breeze-light"
+assert_contains "Breeze claro: ícones breeze" \
+	"$light_defaults" "Theme=breeze"
+dark_defaults=$(cat "$PKG/breeze-lookandfeel-dark.defaults")
+assert_contains "Breeze Dark: painel breeze-dark" \
+	"$dark_defaults" "name=breeze-dark"
+assert_contains "Breeze Dark: ícones breeze-dark" \
+	"$dark_defaults" "Theme=breeze-dark"
+assert_contains "Breeze Dark: esquema BreezeDark" \
+	"$dark_defaults" "ColorScheme=BreezeDark"
 
 # --- Prompt: só troca padrão/fallback, respeita o do usuário ---
 prompt_ps1() { # PS1-inicial -> PS1-final (bash interativo)
@@ -221,7 +226,7 @@ assert_contains "JSON AppStream sobrescreve o do Alpine" "$apkbuild" \
 assert_not_contains "sem segundo JSON ao lado do do Alpine" "$apkbuild" \
 	"external-appstream-urls/ibex-appstream-data.json"
 assert_contains "replaces p/ sobrescrever arquivo do backend" \
-	"$apkbuild" 'replaces="discover-backend-apk"'
+	"$apkbuild" 'replaces="discover-backend-apk breeze-icons plasma-workspace"'
 assert_contains "featuredurlrc aponta para a lista local" "$apkbuild" \
 	"FeaturedListingURL=file:///usr/share/ibex/discover-featured.json"
 assert_contains "XML instalado em swcatalog" "$apkbuild" \

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Ibex Linux: botão do menu (Kickoff), quadrados escuros p/ o tema claro (breeze).
+     Geometria/cor dos arquivos do Wilson (27/12/2026):
+     menu-icon-final-tight.png (escuro) e
+     menu-icon-final-light.png (claro). Cor fixa: quem decide a variante é o tema de
+     ícones (breeze x breeze-dark), não o esquema de cores. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <g fill="none" stroke="#1d1b1d" stroke-width="3.46">
+  <rect x="3.25" y="3.37" width="17.27" height="17.27" rx="1.6"/>
+  <rect x="3.25" y="27.57" width="17.27" height="17.27" rx="1.6"/>
+  <rect x="27.45" y="3.37" width="17.27" height="17.27" rx="1.6"/>
+  <rect x="27.45" y="27.57" width="17.27" height="17.27" rx="1.6"/>
+  </g>
+</svg>

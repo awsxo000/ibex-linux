@@ -1,78 +1,45 @@
 #!/bin/sh
-# Ibex Linux (KDE): ícone próprio no botão do menu Kickoff,
-# seguindo o tema vigente — painel claro -> quadrados escuros
-# (ibex-menu-dark); painel escuro -> quadrados claros
-# (ibex-menu-light). Regra do Wilson (27-28/12/2026): tema
-# claro, botão escuro; tema escuro, botão claro.
+# Ibex Linux (KDE): migração do ícone do menu Kickoff para o
+# mecanismo nativo do Breeze (Wilson, 28/12/2026: "editar no
+# Breeze o que cada um deve fazer").
 #
-# A aplicação é feita no Plasma vivo, via D-Bus
-# (org.kde.PlasmaShell.evaluateScript): quem grava a config é
-# o próprio plasmashell. A versão anterior editava o
-# appletsrc com kwriteconfig6 e reiniciava o plasmashell —
-# ao sair, o plasmashell gravava a config que tinha em
-# memória por cima da edição, e o ícone voltava ao anterior
-# (RC7: ícone claro quase invisível no painel claro). Sem
-# D-Bus (Plasma parado), cai para o kwriteconfig6 no arquivo,
-# que é o caminho certo nesse caso.
+# Quem decide a cor do botão é o tema de ícones: o pacote
+# ibex-desktop instala os quadrados escuros como
+# start-here-kde no tema breeze (painel claro) e os claros
+# no breeze-dark (painel escuro), e os temas globais Breeze
+# e Breeze Dark declaram painel e ícones casados
+# (breeze-light+breeze, breeze-dark+breeze-dark). Trocar de
+# tema troca painel e botão juntos, ao vivo e no reboot,
+# sem vigia.
 #
-# Se o usuário trocou o ícone do Kickoff manualmente para
-# outro que não os nossos nem o padrão, respeita e sai.
+# A versão anterior vigiava o kdeglobals e trocava o ícone
+# pelo esquema de cores: na r20 o esquema escuro aplicou, o
+# painel seguiu claro e o botão claro sumiu no painel claro.
+# Este script só migra quem ficou com o ícone antigo
+# (ibex-menu-dark/light) ou o padrão para start-here-kde,
+# uma vez no login, e sai. Ícone trocado manualmente pelo
+# usuário é respeitado.
 #
 # Uso: ibex-kickoff-icon [--once]
-#   sem argumento: aplica no login e vigia a troca de tema.
+#   sem argumento: autostart, tenta até o Plasma responder.
 #   --once: aplica uma vez e sai (teste/manual).
 set -u
 applets="$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc"
-kdeglobals="$HOME/.config/kdeglobals"
-
-# Variante desejada. A fonte de verdade é a cor de fundo da
-# janela do esquema vigente ([Colors:Window] BackgroundNormal
-# no kdeglobals): funciona para qualquer esquema claro/escuro,
-# não só Breeze/BreezeDark. Sem essa cor (primeiro login, sem
-# kdeglobals), cai para o nome do ColorScheme; sem nenhum dos
-# dois, o padrão do KDE é claro -> botão escuro.
-desired_icon() {
-	bg=$(awk '
-		/^\[Colors:Window\]/ { in_window=1; next }
-		/^\[/ { in_window=0 }
-		in_window && /^BackgroundNormal=/ {
-			sub(/^BackgroundNormal=/, ""); print; exit
-		}
-	' "$kdeglobals" 2>/dev/null)
-	case "$bg" in
-	[0-9]*,[0-9]*,[0-9]*)
-		r=${bg%%,*}; rest=${bg#*,}; g=${rest%%,*}; b=${rest#*,}
-		# Luminância aproximada (0-255): fundo escuro pede
-		# botão claro e vice-versa.
-		if [ $(( (r * 299 + g * 587 + b * 114) / 1000 )) -lt 128 ]; then
-			echo "ibex-menu-light"
-		else
-			echo "ibex-menu-dark"
-		fi
-		return
-		;;
-	esac
-	scheme=$(sed -n 's/^ColorScheme=//p' "$kdeglobals" 2>/dev/null | head -n 1)
-	case "$scheme" in
-	*[Dd]ark*) echo "ibex-menu-light" ;;
-	*) echo "ibex-menu-dark" ;;
-	esac
-}
+wanted="start-here-kde"
 
 # Aplica no Plasma vivo. Imprime o resultado do script:
 # "applied:<n>", "unchanged" ou "manual". Retorna != 0 se o
 # D-Bus/Plasma não responder.
 apply_via_plasma() {
-	icon=$1
 	# dbus-send vem no pacote dbus (já é dependência); qdbus6
 	# exigiria qt6-qttools só para isto.
 	command -v dbus-send >/dev/null 2>&1 || return 1
 	# O JS roda dentro do plasmashell: lê o ícone atual de
 	# cada Kickoff (painel e desktop), só substitui os nossos
-	# ou o padrão, e grava com writeConfig — o Plasma aplica
-	# na hora e persiste sozinho, sem reiniciar o painel.
+	# antigos ou o padrão, e grava com writeConfig — o Plasma
+	# aplica na hora e persiste sozinho, sem reiniciar.
 	js="
-var wanted = '$icon';
+var wanted = '$wanted';
 var ours = ['', 'ibex-menu-dark', 'ibex-menu-light',
 	'org.kde.plasma.kickoff', 'start-here-kde', 'start-here',
 	'distributor-logo'];
@@ -103,9 +70,8 @@ manual > 0 && changed === 0 ? 'manual'
 }
 
 # Fallback sem Plasma vivo: grava no appletsrc. Só substitui
-# ícone nosso/padrão; manual retorna 2 sem tocar.
+# ícone nosso antigo/padrão; manual retorna 2 sem tocar.
 apply_via_file() {
-	icon=$1
 	[ -f "$applets" ] || return 1
 	current=$(awk '
 		/^\[Containments\]\[[0-9]+\]\[Applets\]\[[0-9]+\]$/ { in_applet=0 }
@@ -117,7 +83,7 @@ apply_via_file() {
 	start-here-kde | start-here | distributor-logo) ;;
 	*) return 2 ;;
 	esac
-	[ "$current" = "$icon" ] && return 0
+	[ "$current" = "$wanted" ] && return 0
 	sections=$(awk '
 		/^\[Containments\]\[[0-9]+\]\[Applets\]\[[0-9]+\]$/ { section=$0 }
 		/^plugin=org\.kde\.plasma\.kickoff$/ { print section }
@@ -133,21 +99,19 @@ apply_via_file() {
 			--group Containments --group "$containment" \
 			--group Applets --group "$applet" \
 			--group Configuration --group General \
-			--key icon "$icon"
+			--key icon "$wanted"
 	done
 }
 
-# Aplica a variante desejada.
-# Retorna: 0 aplicado/já estava, 1 não conseguiu (tentar de
+# Retorna: 0 migrado/já estava, 1 não conseguiu (tentar de
 # novo depois), 2 ícone manual do usuário (não insistir).
 apply_icon() {
-	icon=$(desired_icon)
-	result=$(apply_via_plasma "$icon") && [ -n "$result" ] || result=""
+	result=$(apply_via_plasma) && [ -n "$result" ] || result=""
 	case "$result" in
 	applied:* | unchanged) return 0 ;;
 	manual) return 2 ;;
 	esac
-	apply_via_file "$icon"
+	apply_via_file
 }
 
 if [ "${1:-}" = "--once" ]; then
@@ -156,25 +120,14 @@ if [ "${1:-}" = "--once" ]; then
 fi
 
 # Autostart: o Plasma pode ainda estar subindo no login.
-# Tenta até aplicar (ou desistir por ícone manual); depois
-# vigia o kdeglobals e reaplica quando o tema muda. Poll
-# leve (3s) só neste arquivo pequeno.
-last_scheme=""
-while true; do
-	scheme=$(cat "$kdeglobals" 2>/dev/null | md5sum 2>/dev/null || echo none)
-	if [ "$scheme" != "$last_scheme" ]; then
-		# Dá um instante para o Plasma terminar de aplicar
-		# o tema antes de ler as cores novas.
-		[ -n "$last_scheme" ] && sleep 1
-		apply_icon
-		rc=$?
-		if [ "$rc" -eq 2 ]; then
-			exit 0
-		elif [ "$rc" -eq 0 ]; then
-			last_scheme=$scheme
-		fi
-		# rc=1: Plasma ainda não respondeu; tenta no
-		# próximo ciclo, sem marcar o tema como aplicado.
-	fi
+# Tenta por até ~1 min e sai; não vigia troca de tema,
+# porque o Breeze faz isso sozinho (ver o topo).
+tries=0
+while [ "$tries" -lt 20 ]; do
+	apply_icon
+	rc=$?
+	[ "$rc" -ne 1 ] && exit 0
+	tries=$((tries + 1))
 	sleep 3
 done
+exit 0
