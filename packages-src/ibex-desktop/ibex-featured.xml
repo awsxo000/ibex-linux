@@ -12,7 +12,7 @@
 -->
 <components version="0.12" origin="ibex">
   <component type="desktop-application" merge="append">
-    <id>org.mozilla.firefox-esr</id>
+    <id>org.mozilla.firefox</id>
     <pkgname>firefox-esr</pkgname>
     <kudos><kudo>Featured</kudo></kudos>
   </component>
@@ -44,6 +44,31 @@
   <component type="desktop-application" merge="append">
     <id>org.kde.konsole</id>
     <pkgname>konsole</pkgname>
+    <kudos><kudo>Featured</kudo></kudos>
+  </component>
+  <component type="desktop-application" merge="append">
+    <id>org.kde.ark</id>
+    <pkgname>ark</pkgname>
+    <kudos><kudo>Featured</kudo></kudos>
+  </component>
+  <component type="desktop-application" merge="append">
+    <id>org.kde.discover</id>
+    <pkgname>discover</pkgname>
+    <kudos><kudo>Featured</kudo></kudos>
+  </component>
+  <component type="desktop-application" merge="append">
+    <id>org.kde.systemsettings</id>
+    <pkgname>systemsettings</pkgname>
+    <kudos><kudo>Featured</kudo></kudos>
+  </component>
+  <component type="desktop-application" merge="append">
+    <id>org.flameshot.Flameshot</id>
+    <pkgname>flameshot</pkgname>
+    <kudos><kudo>Featured</kudo></kudos>
+  </component>
+  <component type="desktop-application" merge="append">
+    <id>org.kde.kinfocenter</id>
+    <pkgname>kinfocenter</pkgname>
     <kudos><kudo>Featured</kudo></kudos>
   </component>
 </components>

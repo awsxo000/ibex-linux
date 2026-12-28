@@ -179,7 +179,7 @@ assert_contains "AppStream v3.25 main" "$out" "data/v3.25/main/"
 assert_contains "AppStream v3.25 community" "$out" "data/v3.25/community/"
 assert_not_contains "AppStream sem edge/testing" "$out" "edge"
 assert_contains "Featured firefox-esr" "$out" \
-	"append org.mozilla.firefox-esr firefox-esr ['Featured']"
+	"append org.mozilla.firefox firefox-esr ['Featured']"
 assert_contains "Featured dolphin" "$out" \
 	"append org.kde.dolphin dolphin ['Featured']"
 

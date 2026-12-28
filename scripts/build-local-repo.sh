@@ -17,6 +17,21 @@ mkdir -p "$REPO_DIR/$ARCH"
 
 export REPODEST="$REPO_DIR"
 
+# Build sem root: a chave pública do builder não está em
+# /etc/apk/keys (instalar lá exige root) e o apk index do abuild
+# recusava os .apk recém-assinados com UNTRUSTED signature
+# (erro real em 28/12/2026 no notebook). Aponta o apk (o abuild
+# respeita $APK) para um diretório de chaves temporário com as
+# do sistema + a do builder; nada é instalado no host.
+KEYS_DIR="$(mktemp -d)"
+trap 'rm -rf "$KEYS_DIR"' EXIT
+cp /etc/apk/keys/*.pub "$KEYS_DIR/" 2>/dev/null || true
+for _pub in "$HOME"/.config/abuild/*.rsa.pub; do
+	[ -f "$_pub" ] && cp "$_pub" "$KEYS_DIR/"
+done
+APK="apk --keys-dir $KEYS_DIR"
+export APK
+
 # Sem argumentos compila todos; com argumentos, só os pacotes
 # nomeados (ex.: sh scripts/build-local-repo.sh asap).
 for dir in packages-src/*/; do
@@ -45,7 +60,7 @@ done
 if [ -d "$REPO_DIR/packages-src/$ARCH" ]; then
 	cp "$REPO_DIR/packages-src/$ARCH"/*.apk "$REPO_DIR/$ARCH/"
 	rm -rf "$REPO_DIR/packages-src"
-	(cd "$REPO_DIR/$ARCH" && apk index -o APKINDEX.tar.gz ./*.apk \
+	(cd "$REPO_DIR/$ARCH" && $APK index -o APKINDEX.tar.gz ./*.apk \
 		&& abuild-sign APKINDEX.tar.gz)
 fi
 

@@ -305,7 +305,11 @@ if [ "$PROFILE" = "netiso" ]; then
 			/home/build/.config/abuild/*.rsa.pub; do
 		[ -f "$_key" ] && cp "$_key" "$NETISO_REPO/keys/"
 	done
-	(cd "$NETISO_REPO/$ARCH" && apk index -o APKINDEX.tar.gz ./*.apk \
+	# --keys-dir: build sem root não tem a chave do builder em
+	# /etc/apk/keys e o índice recusaria os .apk (UNTRUSTED).
+	# O diretório de chaves da própria netiso já reúne a do builder.
+	(cd "$NETISO_REPO/$ARCH" && apk --keys-dir "$NETISO_REPO/keys" \
+		index -o APKINDEX.tar.gz ./*.apk \
 		&& abuild-sign APKINDEX.tar.gz)
 	# O genapkovl também aceita o caminho explícito (build como
 	# root, sem su); o ./netiso-repo cobre o caminho com su build.
@@ -364,6 +368,12 @@ else
 	# package)" (erro real em 22/12/2026). Reescreve sempre.
 	mkdir -p "$APKROOT/etc/apk/keys"
 	cp /etc/apk/keys/* "$APKROOT/etc/apk/keys/" 2>/dev/null || true
+	# Build sem root: a chave do builder não está em /etc/apk/keys;
+	# sem ela no apkroot o mkimage recusa o repo local (UNTRUSTED).
+	for _key in "$HOME"/.config/abuild/*.rsa.pub \
+			/home/build/.config/abuild/*.rsa.pub; do
+		[ -f "$_key" ] && cp "$_key" "$APKROOT/etc/apk/keys/"
+	done
 	{
 		if [ -f "$PWD/repo/$ARCH/APKINDEX.tar.gz" ]; then
 			printf '%s\n' "$PWD/repo"

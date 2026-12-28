@@ -41,6 +41,24 @@ if [ -f "$grub_default" ] \
 		"$grub_default"
 fi
 
+# --- Banner do tty e boot limpo (polimento 28/12/2026) ---
+# /etc/issue é do alpine-release ("Welcome to Alpine...") e um
+# upgrade dele pode restaurar; o post-install roda a cada
+# upgrade do meta-pacote e reaplica a identidade Ibex.
+issue_file=${IBEX_ISSUE_FILE:-/etc/issue}
+printf 'Ibex Linux\nKernel \\r on \\m (\\l)\n\n' > "$issue_file"
+# OpenRC sem verbosidade antes do spinner: o plugin do Plymouth
+# assume a tela na fase dos serviços; erro real e prompt LUKS
+# (initramfs, texto) continuam visíveis, Esc mostra detalhes.
+rc_conf=${IBEX_RC_CONF:-/etc/rc.conf}
+if [ -f "$rc_conf" ]; then
+	if grep -q '^#\?rc_verbose=' "$rc_conf"; then
+		sed -i 's/^#\?rc_verbose=.*/rc_verbose=no/' "$rc_conf"
+	else
+		printf 'rc_verbose=no\n' >> "$rc_conf"
+	fi
+fi
+
 # --- Repositório APK próprio (docs/repositorio-apk.md) ---
 # Só age se a config foi embutida no pacote no build
 # (IBEX_REPO_URL + IBEX_REPO_KEY_FILE definidos; ver APKBUILD).
