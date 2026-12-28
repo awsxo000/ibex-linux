@@ -31,6 +31,13 @@
   .desktop) porque o backend APK só aceita esse id para o
   pacote kate. Manter em sincronia com
   ibex-discover-featured.json.
+
+  Ícone stock é o Icon= do .desktop upstream, não o nome do
+  pacote: konsole/kinfocenter não existem no tema Breeze
+  (grade Featured com ícone genérico na ISO bateria,
+  28/12/2026); os nomes reais são utilities-terminal
+  (org.kde.konsole.desktop) e hwinfo
+  (org.kde.kinfocenter.desktop).
 -->
 <components version="0.16" origin="ibex">
   <component type="desktop-application">
@@ -145,7 +152,7 @@
       <category>System</category>
       <category>TerminalEmulator</category>
     </categories>
-    <icon type="stock">konsole</icon>
+    <icon type="stock">utilities-terminal</icon>
     <launchable type="desktop-id">org.kde.konsole.desktop</launchable>
     <kudos><kudo>Featured</kudo></kudos>
   </component>
@@ -226,7 +233,7 @@
     <categories>
       <category>System</category>
     </categories>
-    <icon type="stock">kinfocenter</icon>
+    <icon type="stock">hwinfo</icon>
     <launchable type="desktop-id">org.kde.kinfocenter.desktop</launchable>
     <kudos><kudo>Featured</kudo></kudos>
   </component>

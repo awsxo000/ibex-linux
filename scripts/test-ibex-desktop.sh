@@ -181,7 +181,8 @@ for comp in root.iter('component'):
     xml_pkgs.append(comp.findtext('pkgname'))
     print(comp.get('merge'), comp.get('priority'),
           comp.findtext('id'), comp.findtext('pkgname'),
-          bool(comp.findtext('name')), bool(comp.findtext('summary')))
+          bool(comp.findtext('name')), bool(comp.findtext('summary')),
+          comp.findtext('icon'))
 featured = json.load(open(sys.argv[3]))
 print('featured:', ' '.join(featured))
 print('sincronia:', [u.removeprefix('apk://') for u in featured] == xml_pkgs)
@@ -204,6 +205,13 @@ assert_contains "lista Featured em apk://<pacote>" "$out" \
 assert_contains "lista Featured sincronizada com o XML" "$out" \
 	"sincronia: True"
 assert_contains "ids de componente únicos" "$out" "ids unicos: True"
+# Ícone stock = Icon= do .desktop upstream, não o nome do
+# pacote: konsole/kinfocenter não existem no Breeze e a grade
+# Featured mostrava ícone genérico (ISO bateria, 28/12/2026).
+assert_contains "ícone Konsole é utilities-terminal" "$out" \
+	"org.kde.konsole.desktop konsole True True utilities-terminal"
+assert_contains "ícone Info Center é hwinfo" "$out" \
+	"org.kde.kinfocenter kinfocenter True True hwinfo"
 apkbuild=$(cat "$PKG/APKBUILD")
 # O downloader soma todos os *.json do diretório: o JSON do
 # Ibex tem de sobrescrever o do Alpine no mesmo caminho (via
