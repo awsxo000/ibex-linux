@@ -17,7 +17,7 @@
 # checksums com "abuild checksum") e depois "make installer-iso".
 pkgname=asap
 pkgver=0.1.0
-pkgrel=40
+pkgrel=41
 pkgdesc="ASAP (assistente) + Ibex Installer do Ibex Linux (base Alpine)"
 url="https://ibex-linux.pages.dev/"
 arch="x86_64"

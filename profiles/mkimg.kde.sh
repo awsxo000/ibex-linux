@@ -35,11 +35,13 @@ profile_kde() {
 		kwallet kwallet-pam kwalletmanager ksshaskpass pinentry-qt
 		xdg-desktop-portal-kde
 		xwayland mesa-dri-gallium mesa-va-gallium
+		qt6-qtgraphs libva-utils mesa-vulkan-ati mesa-vulkan-intel mesa-vulkan-swrast intel-media-driver libva-intel-driver mesa-gl mesa-egl
 		eudev eudev-openrc dbus dbus-openrc elogind
 		openrc-settingsd openrc-settingsd-openrc
 		pipewire pipewire-pulse wireplumber alsa-utils
 		dolphin konsole kitty btop kate ark flameshot gwenview okular kcalc
-		kde-cli-tools kio-extras kio-admin kio-fuse discover discover-backend-apk discover-lang fastfetch
+		kde-cli-tools kio-extras kio-admin kio-fuse
+		flatpak flatpak-kcm flatpak-polkit discover discover-backend-flatpak discover-lang fastfetch
 		plymouth plymouth-themes plymouth-drm plymouth-openrc-plugin
 		firefox-esr
 		font-noto font-dejavu font-noto-emoji

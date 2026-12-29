@@ -1,0 +1,25 @@
+#!/bin/sh
+MARKER="$HOME/.local/state/ibex/discover-pinned"
+[ -e "$MARKER" ] && exit 0
+DESKTOP="/usr/share/applications/org.kde.discover.desktop"
+[ -e "$DESKTOP" ] || exit 0
+QDBUS=$(command -v qdbus6 || command -v qdbus-qt6 || command -v qdbus || true)
+[ -n "$QDBUS" ] || exit 0
+"$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '
+  var panelsList = panels();
+  for (var i = 0; i < panelsList.length; i++) {
+    var widgets = panelsList[i].widgets();
+    for (var j = 0; j < widgets.length; j++) {
+      var w = widgets[j];
+      if (w.type === "org.kde.plasma.icontasks" || w.type === "org.kde.plasma.taskmanager") {
+        var launchers = w.readConfig("launchers");
+        if (launchers.indexOf("org.kde.discover.desktop") === -1) {
+          w.writeConfig("launchers", launchers ? launchers + ",applications:org.kde.discover.desktop" : "applications:org.kde.discover.desktop");
+          w.reloadConfig();
+        }
+      }
+    }
+  }
+' >/dev/null 2>&1 || exit 0
+mkdir -p "$(dirname "$MARKER")"
+touch "$MARKER"

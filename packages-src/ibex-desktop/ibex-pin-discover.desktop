@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Ibex: fixar Discover na barra
+Exec=/usr/bin/ibex-pin-discover
+X-KDE-autostart-after=panel
+NoDisplay=true
+OnlyShowIn=KDE;

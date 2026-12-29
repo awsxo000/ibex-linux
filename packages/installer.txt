@@ -97,6 +97,7 @@ linux-firmware-rtl_nic
 # fontconfig font-liberation font-noto-cjk font-noto-extra
 # font-inter font-jetbrains-mono
 # plasma-activities ksystemstats aha pciutils vulkan-tools
+# qt6-qtgraphs libva-utils mesa-vulkan-ati mesa-vulkan-intel mesa-vulkan-swrast intel-media-driver libva-intel-driver mesa-gl mesa-egl
 # wayland-utils xdpyinfo lscpu usbutils mesa-utils opencl
 # lm-sensors fwupd fwupd-openrc plasma-firewall ufw ufw-openrc
 # cups cups-client cups-filters cups-openrc avahi avahi-openrc

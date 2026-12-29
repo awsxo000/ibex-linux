@@ -82,6 +82,17 @@ if [ -f "$rc_conf" ]; then
 	fi
 fi
 
+# --- Discover só Flatpak: legado da era backend APK ---
+# Env antigo semeado por instalador/helper (não era do pacote,
+# então o upgrade não o remove): com o ibex-nix.sh de fábrica
+# no pacote, o asap-nix.sh duplicaria o ambiente da sessão.
+# Caminhos sobrescrevíveis só para teste local.
+for legacy in \
+	"${IBEX_LEGACY_PROFILE_ENV:-/etc/profile.d/asap-nix.sh}" \
+	"${IBEX_LEGACY_PLASMA_ENV:-/etc/xdg/plasma-workspace/env/asap-nix.sh}"; do
+	rm -f "$legacy"
+done
+
 # --- Repositório APK próprio (docs/repositorio-apk.md) ---
 # Só age se a config foi embutida no pacote no build
 # (IBEX_REPO_URL + IBEX_REPO_KEY_FILE definidos; ver APKBUILD).

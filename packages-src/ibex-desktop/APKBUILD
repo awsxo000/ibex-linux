@@ -4,7 +4,7 @@
 # Mantenha esta lista sincronizada com packages/kde-plasma.txt.
 pkgname=ibex-desktop
 pkgver=0.1.0
-pkgrel=21
+pkgrel=22
 pkgdesc="Ibex Linux: ambiente desktop KDE Plasma (meta-pacote)"
 url="https://ibex-linux.pages.dev/"
 arch="noarch"
@@ -26,30 +26,34 @@ depends="
 	kwallet kwallet-pam kwalletmanager ksshaskpass pinentry-qt
 	xdg-desktop-portal-kde
 	xwayland mesa-dri-gallium mesa-va-gallium
+	qt6-qtgraphs libva-utils mesa-vulkan-ati mesa-vulkan-intel
+	mesa-vulkan-swrast intel-media-driver libva-intel-driver
+	mesa-gl mesa-egl
 	eudev eudev-openrc dbus dbus-openrc elogind
 	openrc-settingsd openrc-settingsd-openrc
 	pipewire pipewire-pulse wireplumber alsa-utils
 	dolphin konsole kitty btop kate ark flameshot gwenview okular kcalc
 	kde-cli-tools kio-extras kio-admin kio-fuse
-	discover discover-backend-apk discover-lang fastfetch
+	flatpak flatpak-kcm flatpak-polkit
+	discover discover-backend-flatpak discover-lang fastfetch
 	plymouth plymouth-themes plymouth-drm plymouth-openrc-plugin
 	firefox-esr
 	font-noto font-dejavu font-noto-emoji
 	lang musl-locales xdg-user-dirs kbd-bkeymaps
 	"
 options="!check"
-# Pacote de política: sobrescreve o JSON de URLs do
-# AppStream externo do discover-backend-apk, o
-# start-here-kde dos temas breeze/breeze-dark
-# (breeze-icons) e os defaults dos temas globais Breeze/
-# Breeze Dark (plasma-workspace) — ver package().
-replaces="discover-backend-apk breeze-icons plasma-workspace"
+# Pacote de política: sobrescreve o start-here-kde dos temas
+# breeze/breeze-dark (breeze-icons) e os defaults dos temas
+# globais Breeze/Breeze Dark (plasma-workspace) — ver
+# package(). O Discover é só Flatpak (Wilson, 29/12/2026):
+# nada de backend APK nem do AppStream/Featured dele.
+replaces="breeze-icons plasma-workspace"
 # post-install: só age se a config do repositório próprio tiver
 # sido embutida no pacote (ver package() e docs/repositorio-apk.md).
 install="$pkgname.post-install"
 source="ibex-kickoff-icon ibex-prompt.sh
-	ibex-appstream-data.json ibex-featured.xml
-	ibex-discover-featured.json
+	ibex-nix.sh ibex-nix-plasma-env.sh
+	ibex-pin-discover ibex-pin-discover.desktop
 	fastfetch-logo.txt fastfetch-config.jsonc
 	breeze-lookandfeel-light.defaults
 	breeze-lookandfeel-dark.defaults
@@ -142,45 +146,28 @@ package() {
 		"$pkgdir/usr/share/ibex/fastfetch-logo.txt"
 	install -Dm644 "$srcdir/fastfetch-config.jsonc" \
 		"$pkgdir/etc/fastfetch/config.jsonc"
-	# Discover sem Flatpak (relato do Wilson na RC7,
-	# 28/12/2026): a Home abria "Unable to load applications"
-	# com a pesquisa funcionando. O backend APK do Alpine
-	# aponta o AppStream externo para edge+testing, que não
-	# é a série instalada; aqui vai o da série vigente
-	# (3.25, main+community, sem testing). Tem de ser no
-	# MESMO caminho do arquivo do Alpine
-	# (alpine-appstream-data.json, via replaces acima): o
-	# AppstreamDataDownloader lê todos os *.json do
-	# diretório e soma as URLs, então um segundo JSON ao
-	# lado baixava os dois conjuntos (v3.25 main+community
-	# E edge main+community+testing = 5 catálogos) e o
-	# pool/parse do backend pagava o dobro a cada abertura
-	# depois do cache baixar (Home em "Carregando..." por
-	# minutos na ISO bateria, r18).
-	install -Dm644 "$srcdir/ibex-appstream-data.json" \
-		"$pkgdir/usr/share/libdiscover/external-appstream-urls/alpine-appstream-data.json"
-	# "Escolha do editor" da Home não lê kudo Featured: o
-	# FeaturedModel do Discover lê uma lista JSON de URIs
-	# (padrão: a do KDE, que no backend APK só rendia o
-	# kolourpaint na primeira abertura). O featuredurlrc
-	# aponta para a lista local do Ibex, sem depender de
-	# hospedagem; apk://<pacote> é a forma que o backend
-	# APK resolve direto pelo nome do pacote. O XML em
-	# swcatalog dá a cada app um componente local completo
-	# (id+pkgname) desde o primeiro boot, antes de o
-	# catálogo externo baixar; sem isso os recursos ficam
-	# sem appstreamId e a Home deduplica tudo num item só.
-	# Detalhe e IDs exatos: ibex-featured.xml.
-	install -Dm644 "$srcdir/ibex-discover-featured.json" \
-		"$pkgdir/usr/share/ibex/discover-featured.json"
-	install -d "$pkgdir/usr/share/discover"
-	cat > "$pkgdir/usr/share/discover/featuredurlrc" <<-EOF
-	[Software]
-	FeaturedListingURL=file:///usr/share/ibex/discover-featured.json
-	EOF
-	chmod 0644 "$pkgdir/usr/share/discover/featuredurlrc"
-	install -Dm644 "$srcdir/ibex-featured.xml" \
-		"$pkgdir/usr/share/swcatalog/xml/ibex-featured.xml"
+	# Discover só Flatpak de fábrica (Wilson, 29/12/2026,
+	# substituindo o backend APK): a pilha vem no depends
+	# (flatpak + discover-backend-flatpak) e o Flathub do
+	# usuário é semeado na instalação/integração KDE. O
+	# AppStream externo e a lista Featured apk:// da era do
+	# backend APK foram aposentados — sem esse backend, os
+	# dois só apontavam para um catálogo que a loja não lê.
+	# Env da sessão + Discover fixado na barra também são de
+	# fábrica, SEM depender do Nix: fonte única em
+	# modules/nix-home-manager/sistema/ do asap-main (cópias
+	# aqui para o abuild; helper/instalador embutem as
+	# mesmas). O ibex-nix.sh aponta para diretórios que só
+	# existem se o Nix for ativado — inofensivo sem ele, e a
+	# ativação posterior já nasce dentro da sessão.
+	install -Dm644 "$srcdir/ibex-nix.sh" \
+		"$pkgdir/etc/profile.d/ibex-nix.sh"
+	install -Dm644 "$srcdir/ibex-nix-plasma-env.sh" \
+		"$pkgdir/etc/xdg/plasma-workspace/env/ibex-nix.sh"
+	install -Dm755 "$srcdir/ibex-pin-discover" \
+		"$pkgdir/usr/bin/ibex-pin-discover"
+	install -Dm644 "$srcdir/ibex-pin-discover.desktop" \
+		"$pkgdir/etc/xdg/autostart/ibex-pin-discover.desktop"
 	chmod 0644 "$pkgdir/etc/xdg/kwinrc" \
 		"$pkgdir/etc/xdg/autostart/ibex-kickoff-icon.desktop"
 
@@ -236,9 +223,10 @@ package() {
 sha512sums="
 3efab698c1733ddd306b81d2802d08128de817479083ddb73205eb71dddb570194924609643db876a354968f1bc72101650077d2ecb5d5557c59dde6520b866f  ibex-kickoff-icon
 84faf5f292446aa55167827da07badac3e0f503017f20b96ce863a6b85ee4087e0bd1d07fdcf0b23650fc2c059c94f5f121ee6d98ba56068b61616f43ffc827a  ibex-prompt.sh
-3ee09667ef4e81dc6982cc81af38be847471d773dc4cfb420256e0f24ae0352f5a1e87477ae4445ea9184e415b56d225a200f2890c3df27517ee5b0edf9f558e  ibex-appstream-data.json
-0d94a0399537738030427941a5d9bc83f95c01970f0c1c26b7f55835dcc5093e2d4dc069d9e9120f1a38724e9e10f4a6c3d3fb2ed11de93489493ae2ff0b67e6  ibex-featured.xml
-147d4786859525a35fa417b1cdc2bc3fe79c89f4dc048c4b009636f69990ccfff88f2f27dcc68737f48884b289b26d583e13e4f4994bbd68f42542499a67de3e  ibex-discover-featured.json
+4a7113a14f3d8d1284313280be31ac01b8de41e748ed8dd970fd5e7ffe2424831e7b347b1ee7022e501e654ba6f7f60af8eed16d1db65babe3f3030ff0241630  ibex-nix.sh
+675d5debd979c8d41a8a14f4badbab1aabd495dee93f4773f3c29de3a73f87e54dc04d9458dcb5f5c1acc25c1d0eae89f49753a0fb3a5a183d570e192de4ce7b  ibex-nix-plasma-env.sh
+0178277283e690f1de7c666380981783a7defd4a74410c3ff701bc30f066db5e86a72c48c14da6d144b372fdfa6edab836736c55e0e65afeba3b8b4907748e4a  ibex-pin-discover
+17bd714678c401119ba4b116e1932688902df2835e80b818223bb631906527b7619d9de22996fbe9bc4d5ceba438ea87d8611d5452cb35411bbfc9beb6cb3132  ibex-pin-discover.desktop
 bb8f1b38beca33ddd85a6f777d57888887aea85e403a412330f40afd5d2af99ee2cb5e1af1ece8dc159d711907774e99ef0ee4a8ef8475adcacada82899cfd50  fastfetch-logo.txt
 7afa48237bbbaae586bb6e7235643a1334f24764c4729fa1cc8456574f200a1ad04aa942241b10acf398e65a4ac61406047c328479362cfe97170484b0b5191b  fastfetch-config.jsonc
 0a0e61e5f44cba03c37a9672f27b80836f75ef41957244e94e5b0170a2dd1d70188c713b8453bbe463ca6dd93211c3a134aed5681dbd03bdbdb450f50d4e7952  breeze-lookandfeel-light.defaults
