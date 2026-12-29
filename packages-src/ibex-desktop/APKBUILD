@@ -4,7 +4,7 @@
 # Mantenha esta lista sincronizada com packages/kde-plasma.txt.
 pkgname=ibex-desktop
 pkgver=0.1.0
-pkgrel=22
+pkgrel=23
 pkgdesc="Ibex Linux: ambiente desktop KDE Plasma (meta-pacote)"
 url="https://ibex-linux.pages.dev/"
 arch="noarch"
@@ -36,12 +36,24 @@ depends="
 	kde-cli-tools kio-extras kio-admin kio-fuse
 	flatpak flatpak-kcm flatpak-polkit
 	discover discover-backend-flatpak discover-lang fastfetch
+	!discover-backend-apk !discover-backend-fwupd
+	!discover-backend-sysupdate
 	plymouth plymouth-themes plymouth-drm plymouth-openrc-plugin
 	firefox-esr
 	font-noto font-dejavu font-noto-emoji
 	lang musl-locales xdg-user-dirs kbd-bkeymaps
 	"
 options="!check"
+# Dependências negativas do Discover: a loja é só Flatpak
+# (Wilson, 29/12/2026). O backend fwupd tem install_if
+# "discover=<versão> + fwupd" no Alpine e o fwupd é curado no
+# KDE, então sem o "!discover-backend-fwupd" ele nascia
+# instalado e o `apk del` não o removia (regra install_if o
+# mantinha; defeito provado em VM em 29/12/2026). As negativas
+# no depends impedem a auto-instalação em qualquer transação
+# futura (inclusive apk upgrade) e purgam os backends na
+# atualização deste meta-pacote, mantendo o fwupd serviço/CLI.
+# Provado com `apk add --simulate` em root temporário.
 # Pacote de política: sobrescreve o start-here-kde dos temas
 # breeze/breeze-dark (breeze-icons) e os defaults dos temas
 # globais Breeze/Breeze Dark (plasma-workspace) — ver

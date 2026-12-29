@@ -177,8 +177,18 @@ assert_contains "depends com backend Flatpak" "$apkbuild" \
 	"discover-backend-flatpak"
 assert_contains "depends com pilha Flatpak" "$apkbuild" \
 	"flatpak flatpak-kcm flatpak-polkit"
-assert_not_contains "sem backend APK no pacote" "$apkbuild" \
-	"discover-backend-apk"
+# Negativas no depends: sem elas o install_if discover+fwupd
+# puxa o backend fwupd e o apk del não o remove (VM 29/12/2026).
+for backend in apk fwupd sysupdate; do
+	assert_contains "depends proíbe backend $backend" "$apkbuild" \
+		"!discover-backend-$backend"
+done
+if grep -Eq '(^|[[:space:]])discover-backend-(apk|fwupd|sysupdate)([[:space:]]|$)' \
+	"$PKG/APKBUILD"; then
+	not_ok "backend indesejado como dependência positiva"
+else
+	ok "nenhum backend indesejado como dependência positiva"
+fi
 assert_not_contains "sem Featured apk://" "$apkbuild" "featured"
 assert_not_contains "sem AppStream externo do backend APK" \
 	"$apkbuild" "appstream"

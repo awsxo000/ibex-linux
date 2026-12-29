@@ -123,6 +123,13 @@ flatpak-polkit
 discover
 discover-backend-flatpak
 discover-lang
+# Restrições negativas (espelho do depends do ibex-desktop):
+# o backend fwupd tem install_if discover+fwupd no Alpine e o
+# fwupd é curado no KDE; sem as negativas ele nasce instalado
+# e o apk del não o remove. Loja só Flatpak, fwupd fica.
+!discover-backend-apk
+!discover-backend-fwupd
+!discover-backend-sysupdate
 kio-fuse
 # Plymouth tema spinner (Wilson, 28/12/2026): splash na fase
 # do OpenRC via plugin; initramfs/LUKS continua em texto.
