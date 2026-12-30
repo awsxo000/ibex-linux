@@ -4,7 +4,7 @@
 # Mantenha esta lista sincronizada com packages/kde-plasma.txt.
 pkgname=ibex-desktop
 pkgver=0.1.0
-pkgrel=23
+pkgrel=24
 pkgdesc="Ibex Linux: ambiente desktop KDE Plasma (meta-pacote)"
 url="https://ibex-linux.pages.dev/"
 arch="noarch"
@@ -66,16 +66,10 @@ install="$pkgname.post-install"
 source="ibex-kickoff-icon ibex-prompt.sh
 	ibex-nix.sh ibex-nix-plasma-env.sh
 	ibex-pin-discover ibex-pin-discover.desktop
-	fastfetch-logo.txt fastfetch-config.jsonc
 	breeze-lookandfeel-light.defaults
 	breeze-lookandfeel-dark.defaults
 	icons/start-here-kde-breeze.svg
 	icons/start-here-kde-breeze-dark.svg
-	icons/ibex-logo-16.png icons/ibex-logo-22.png
-	icons/ibex-logo-24.png icons/ibex-logo-32.png
-	icons/ibex-logo-48.png icons/ibex-logo-64.png
-	icons/ibex-logo-128.png icons/ibex-logo-256.png
-	icons/ibex-logo-512.png
 	"
 builddir="$srcdir"
 
@@ -148,16 +142,9 @@ package() {
 	[Plugins]
 	wobblywindowsEnabled=true
 	EOF
-	# Logo Ibex do sistema (os-release LOGO=ibex-logo, página
-	# Sobre do KInfoCenter) + fastfetch com logo próprio.
-	for size in 16 22 24 32 48 64 128 256 512; do
-		install -Dm644 "$srcdir/ibex-logo-$size.png" \
-			"$pkgdir/usr/share/icons/hicolor/${size}x${size}/apps/ibex-logo.png"
-	done
-	install -Dm644 "$srcdir/fastfetch-logo.txt" \
-		"$pkgdir/usr/share/ibex/fastfetch-logo.txt"
-	install -Dm644 "$srcdir/fastfetch-config.jsonc" \
-		"$pkgdir/etc/fastfetch/config.jsonc"
+	# Logos (bode/IX), LOGO do os-release e fastfetch: no
+	# ibex-wallpapers, presente nos dois desktops (no GNOME
+	# o LOGO nao tinha icone quando so o KDE os trazia).
 	# Discover só Flatpak de fábrica (Wilson, 29/12/2026,
 	# substituindo o backend APK): a pilha vem no depends
 	# (flatpak + discover-backend-flatpak) e o Flathub do
@@ -239,19 +226,8 @@ sha512sums="
 675d5debd979c8d41a8a14f4badbab1aabd495dee93f4773f3c29de3a73f87e54dc04d9458dcb5f5c1acc25c1d0eae89f49753a0fb3a5a183d570e192de4ce7b  ibex-nix-plasma-env.sh
 0178277283e690f1de7c666380981783a7defd4a74410c3ff701bc30f066db5e86a72c48c14da6d144b372fdfa6edab836736c55e0e65afeba3b8b4907748e4a  ibex-pin-discover
 17bd714678c401119ba4b116e1932688902df2835e80b818223bb631906527b7619d9de22996fbe9bc4d5ceba438ea87d8611d5452cb35411bbfc9beb6cb3132  ibex-pin-discover.desktop
-bb8f1b38beca33ddd85a6f777d57888887aea85e403a412330f40afd5d2af99ee2cb5e1af1ece8dc159d711907774e99ef0ee4a8ef8475adcacada82899cfd50  fastfetch-logo.txt
-7afa48237bbbaae586bb6e7235643a1334f24764c4729fa1cc8456574f200a1ad04aa942241b10acf398e65a4ac61406047c328479362cfe97170484b0b5191b  fastfetch-config.jsonc
 0a0e61e5f44cba03c37a9672f27b80836f75ef41957244e94e5b0170a2dd1d70188c713b8453bbe463ca6dd93211c3a134aed5681dbd03bdbdb450f50d4e7952  breeze-lookandfeel-light.defaults
 33c0e0bda55e0e1aea8fa8399bdc5e406672d3c04651b737a8d6eb19311d268cc2ddf361a037cbf2f73cf4b6a4bee4300280761b3db3bb0df3971e16c04f6156  breeze-lookandfeel-dark.defaults
 5f840d2266f8dd7547d8f91cc892f77a69a57ca64851ccd2d441a6e7abbe7f8594c6c123088e3c2f032016ba1bb1148533fb66d0909cd6cb7eab63f4f16ec3b1  start-here-kde-breeze.svg
 dccef58464dc97003be23406224b4c93088d473ea134088c7b308c9e57fb9e690ee12ab24c949e0f5d9672a7543d79abc1ad2766c7aaff40e8af3160f5dcd203  start-here-kde-breeze-dark.svg
-e5a648633a72ce415a87fa25c57f92ed4ead39d1e3d88bcd670e51a39ea0e2995fff22fc4fb7af893674ba9bf0d87c23452373957e1ebbcc4db8b439b9f70cec  ibex-logo-16.png
-2c0664b25ff920d12610d8afeb08fb4847642a32be8f5281e74ff05764f1f4245abb3a1ddcd474bc7ef05c76e13bfba3be0dd69c46a899dbd6b0f465c680a9ce  ibex-logo-22.png
-e520d0abfbe6fc18171e582d7a7d3bbba39730d208e8a076eae996e174535c5cf732004f5767488cf6de8be1ab52b7024777880ed9bab90eb3f9d5b64ebd5a62  ibex-logo-24.png
-96f46ea700a202cbdeeab61ae273984beb52657793acfb6fc57b2e77b07d8a7d9b396e79ea92e7895950bf2a709e4cd7b3bcaa91be03cdf3ac3da252822cb78e  ibex-logo-32.png
-5e12a1e02ee315a891999154c295f1e531cc48dfd5b2f21d9bf09361b2e8e1340c68dc5d25ee70651dc114b73a2fd4747dd8b7c268a97644d8bc98eb8c44b749  ibex-logo-48.png
-af3deb64987e6f1ed736ab0d788174abce397ba2258185212c7bf88b6ab1a259abe2fa28f72ba4fb4da1c037afc49c720ee2dd6adb8d2588c3976a731da83ce8  ibex-logo-64.png
-7e735b647e9ec44ead4c81c244be8f0abbe45e3d9d0b51f9f3af84cf2b51a721b146fd4d8a9d3e51eb688f44a6ec91da54ca9add817647e40bf7f1b0bf9dc27e  ibex-logo-128.png
-869f368c2175eb0999bb0393f5bbadb835d6a139892e24afd14802cb5295a4de5465de3ce6a4ed6e8e5345046d3d262cf5e99570b355fedbf2b5c64cf78056f1  ibex-logo-256.png
-2432ebef301ef769cc6470273492a984d42c949499904ef43190165ea19857fcab4217af96376b28a1d105178c4d302dd898ed2adfccb76c8fb4710ca1b1f03b  ibex-logo-512.png
 "

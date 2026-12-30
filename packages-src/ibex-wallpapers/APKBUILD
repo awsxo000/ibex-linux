@@ -27,8 +27,8 @@
 # Arte: Projeto Ibex Linux, CC-BY-SA-4.0.
 pkgname=ibex-wallpapers
 pkgver=0.2.0
-pkgrel=4
-pkgdesc="Ibex Linux: wallpapers (KDE limpo, Breeze padrão, Pico Aurora)"
+pkgrel=5
+pkgdesc="Ibex Linux: wallpapers e identidade (logos bode/IX, fastfetch)"
 url="https://ibex-linux.pages.dev/"
 arch="noarch"
 license="CC-BY-SA-4.0"
@@ -43,7 +43,24 @@ depends="qt6-qtimageformats"
 # ele não ser puxado; o padrão continua Pico Aurora via link.
 provides="breeze-wallpapers"
 options="!check"
-source="$pkgname-$pkgver.tar.gz"
+source="$pkgname-$pkgver.tar.gz
+	fastfetch-logo.txt fastfetch-config.jsonc
+	icons/ibex-logo-16.png icons/ibex-logo-22.png
+	icons/ibex-logo-24.png icons/ibex-logo-32.png
+	icons/ibex-logo-48.png icons/ibex-logo-64.png
+	icons/ibex-logo-128.png icons/ibex-logo-256.png
+	icons/ibex-logo-512.png
+	icons/ibex-ix-16.png icons/ibex-ix-22.png
+	icons/ibex-ix-24.png icons/ibex-ix-32.png
+	icons/ibex-ix-48.png icons/ibex-ix-64.png
+	icons/ibex-ix-128.png icons/ibex-ix-256.png
+	icons/ibex-ix-512.png
+	marca/ibex-conceito-01.png marca/ibex-ix-compacta.png
+	marca/ibex-ix-mono-clara.png marca/ibex-ix-mono-escura.png
+	marca/ibex-logo-principal.png marca/ibex-icone-compacto.png
+	marca/ibex-monocromatico-v2.png
+	grub/theme.txt grub/logo.png
+	"
 builddir="$srcdir/$pkgname-$pkgver"
 
 package() {
@@ -58,7 +75,78 @@ package() {
 	# em 22/12/2026. Tudo aqui é conteúdo público do sistema.
 	find "$pkgdir" -type d -exec chmod 0755 {} +
 	find "$pkgdir" -type f -exec chmod 0644 {} +
+	# Identidade do sistema nos DOIS desktops (Wilson,
+	# 29/12/2026): logo bode (ibex-logo) e marca secundaria
+	# IX (ibex-ix, os-release LOGO=ibex-ix: Sobre do
+	# KInfoCenter e Configuracoes do GNOME). Antes os
+	# icones so iam no ibex-desktop (KDE) e no GNOME o
+	# LOGO apontava para icone inexistente. distributor-logo
+	# e o fallback que o GNOME procura. Fastfetch com IX
+	# idem: config do sistema, nao do KDE.
+	for size in 16 22 24 32 48 64 128 256 512; do
+		install -Dm644 "$srcdir/ibex-logo-$size.png" \
+			"$pkgdir/usr/share/icons/hicolor/${size}x${size}/apps/ibex-logo.png"
+		install -Dm644 "$srcdir/ibex-ix-$size.png" \
+			"$pkgdir/usr/share/icons/hicolor/${size}x${size}/apps/ibex-ix.png"
+		install -Dm644 "$srcdir/ibex-ix-$size.png" \
+			"$pkgdir/usr/share/icons/hicolor/${size}x${size}/apps/distributor-logo.png"
+	done
+	for marca in ibex-conceito-01 ibex-ix-compacta \
+			ibex-ix-mono-clara ibex-ix-mono-escura \
+			ibex-logo-principal ibex-icone-compacto \
+			ibex-monocromatico-v2; do
+		install -Dm644 "$srcdir/$marca.png" \
+			"$pkgdir/usr/share/ibex/marca/$marca.png"
+	done
+	install -Dm644 "$srcdir/fastfetch-logo.txt" \
+		"$pkgdir/usr/share/ibex/fastfetch-logo.txt"
+	install -Dm644 "$srcdir/fastfetch-config.jsonc" \
+		"$pkgdir/etc/fastfetch/config.jsonc"
+	# Tema do GRUB (bode principal) e logo do login SDDM:
+	# o instalador copia o tema p/ /boot/grub/themes/ibex e
+	# aponta GRUB_THEME; o SDDM le o theme.conf.user daqui.
+	install -Dm644 "$srcdir/theme.txt" \
+		"$pkgdir/usr/share/ibex/grub/theme.txt"
+	install -Dm644 "$srcdir/logo.png" \
+		"$pkgdir/usr/share/ibex/grub/logo.png"
+	cat > "$pkgdir/usr/share/sddm/themes/breeze/theme.conf.user" <<-SDDM
+	[General]
+	background=/usr/share/wallpapers/IbexPicoAurora/contents/images/2560x1440.webp
+	type=image
+	showlogo=shown
+	logo=/usr/share/ibex/marca/ibex-logo-principal.png
+	SDDM
+	chmod 0644 "$pkgdir/usr/share/sddm/themes/breeze/theme.conf.user"
 }
 sha512sums="
 2b61228674161a5ec1bbc7f9230b0c7eea5ea9dc5e27893795c6439b472865bf335c5ed63e2e92d640f609192ca994c1eb11768a59b2695556b2ba8e660c02a3  ibex-wallpapers-0.2.0.tar.gz
+65dd80dee07fce79ffd4ba22aa993cf70b7b40252fe2f97a96769846d827cbacedb8dc853ddc3d76b7967f4ebcbce2217bf5e5ff52435a13cfefbf0c8b7ae0ff  fastfetch-logo.txt
+e7c98ef06d6a2ad242dfa5623c5592b2ffb854f07635267ec8fc62aa4f638402f64540cc2c06271fc44cf23284c44179773c4c4a9fb762a5f62619365893b531  fastfetch-config.jsonc
+70f3315cabbd1e857c5618678523bddc240592ac56c47e088ce574a79c9f9b489d49e670561010cf483a05e888a6e80c727254f04f4783219a61c1c31ad05893  ibex-logo-16.png
+ab19aa3b1dfd1a479562f1d4a332d68679d917c83de1f46229c19f8b872245bfb8b778570673dceb413e87d2d0037eabd9fd0f200d15d65cc1bffb7a806e9bc9  ibex-logo-22.png
+262708ebb5e3b0e854a94634d0825c19bb22ba19c23e33f1b1dbc45db4019f76bc69a087b72d9b923014756dab10b6aae3b38ad364c76dcce5d4094ad4c75bbe  ibex-logo-24.png
+d9c3df03bbb7182de8bb6c6282db8d8d5dd357172deb2bd79909ee27a045a92f43f03d277c5d2e549e2d873a323d3086da43833c790a13f0cca8360e6f84ea2d  ibex-logo-32.png
+f251f149727f2105299d383f66b40001a05da6d933237e52e6a09737344124060bcdc7fafe03030a205b25b3c275244e647d3df50b030296d06be8f10a0c1e6d  ibex-logo-48.png
+4ea5806d633881b6f54c0f835ae096e1c3f571a19ffc0c1f891e10951b18af19891eab305ebd841902c88723e38e7b3ee80c6a09011afe931b7dfd3e7726f748  ibex-logo-64.png
+e9e53b8746ff41a34fe63b2c8fb0693584051e03b006283322400ca05e3aaaf24bdb3b84828c86bcba847ac1781e9c65ba40d76c17e73c10d359935252295ec8  ibex-logo-128.png
+f2f997f8bf3edd2b27f9565a9933f2a3b978e12ec65f6429f5e16e9e6ed98e89d540e2078c1cc5de8de4ea4a6015589912d93b28849824d5b66293de8b752025  ibex-logo-256.png
+a082cb3908c999c0dfab416d68225e9242e83ec058427eb00fde6d629ef31c50230537d4a3eee327ac1157e4c79cf7ee82e2c6c9a6084909644781fe49e6d678  ibex-logo-512.png
+898437c0cb34751bb467a247a4b1bf6ade8882309ed56876e85b273ac73c4f95250c0830f9211b70b6faf9a0f8c938abffb429912acb72f1dd485b1fa5ce6882  ibex-ix-16.png
+0408b6239f3b8cd45bcfb707ae3444d8c5691cdc2fa17def14135536489c694af2ce56e803d0ad2eaa3f0eb367abe670e93f18a5b3b39aa19f8b6b2e8bcb26cb  ibex-ix-22.png
+81ac0bb5beb99679b67cf4401ef82ba69326a2026d36f609ed15e7cd1f465b9caecc70718323e544012b03543215dc4e8353c5d9277a9b455324883d34773d4f  ibex-ix-24.png
+5cd806e18da66cd5c2e20a1870e69a1378ad7ded9978cdaa1405a42060ec5d1d145766615773fc16abc5b904c270994cff1fa5a1eb596142841c37ac84f5b9ce  ibex-ix-32.png
+00a0af25831e678012b61188177211e80b28fc74af188fba0735516daba1fc2a23f5cae4ddababb1061280a04cbe1918fceb43118b5fe85f07a5cad857e1d672  ibex-ix-48.png
+c01e404a88faa8a7c59cdd5a106cce9dae31f6fc03593eef2a54c67b072ba64330615ae9e0fd280aa283018eaa648504fe2a89d113ba401c5f747636018a1e93  ibex-ix-64.png
+a3a090de972aba681a0ce953f00533701b77751b7dd0c9cd127024779d79a48a1ae26c1d718f26dcbfc429eca2a6e76d4797d223443ddd6df05421edb0fefebd  ibex-ix-128.png
+886c40c4f958695012f29f6ea2ede58c91ec7ab556a90a95231be50d446f3dc71e24848709c17908bf0b319c192bf5b87f2d7b178631d8a2c7ad13f0aa74482d  ibex-ix-256.png
+839d488cda8b1b5c2179731f3e78876d6831963cd093b4f4e6c75e4f88419410955b234b1f8216566b238d830daf1541441d18c7b911a59387b763f61e705550  ibex-ix-512.png
+3258ffdb325a48d0d213ce2e36a46e5f6cc222a3d4526e8b35131c96fa90f90bcd061f11f0b1f8c88389d6bbeff36c374e2d8af6023b5f78e7349daa4563bff3  ibex-conceito-01.png
+839d488cda8b1b5c2179731f3e78876d6831963cd093b4f4e6c75e4f88419410955b234b1f8216566b238d830daf1541441d18c7b911a59387b763f61e705550  ibex-ix-compacta.png
+09a5aed35e8718934fc3b777e1ccded9bcbde317cda1054563e8e4854b03f046b1880fc836ee0e120ce309a38887f6c0b0be57cd3b8f3a97dfea80334c0616d9  ibex-ix-mono-clara.png
+8b74b81d023822e70306c802e802f2e188ab4cdd2694572093194499ae29a46a9cc048f7cdf4132d676f7171a2cef80c05332983348c92d6b54570cd8e1e4c84  ibex-ix-mono-escura.png
+d40f7cf14cef3314ca8354bd9446647a482f51c35697de3d215af7f26ce9ce85fcccb6d8f407cc1d117d4182b6279736414a080d7911478679ad213d8aa5e728  ibex-logo-principal.png
+a082cb3908c999c0dfab416d68225e9242e83ec058427eb00fde6d629ef31c50230537d4a3eee327ac1157e4c79cf7ee82e2c6c9a6084909644781fe49e6d678  ibex-icone-compacto.png
+86846012adf88c56dca83697b9786696a129d34718c1cc82662822620a5a280cf5e097a5bc6cf05e554e422286366b48196319321031949cb1551156d3154c08  ibex-monocromatico-v2.png
+e4cf6e23bdbbe39b312e9efed05237761421d39c26b5c592a56ba08c7136535bf80151478f3336bd74f4822ee813bb083201ec7d899924d12baea4fb07e22697  theme.txt
+9ad7f4bda38073eb96abf6aa15926421c91d6873b3ff2f85b71dda639bb4457463192e445a4e4d705c5f74390ac71aea6b657e8cc0762d6caf5b059e4b359883  logo.png
 "

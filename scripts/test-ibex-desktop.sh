@@ -152,7 +152,7 @@ out=$(prompt_ps1 'meu-prompt> ')
 	|| not_ok "PS1 próprio foi sobrescrito" "$out"
 
 # --- Fastfetch: OS sem "(base Alpine...)", logo só desenho ---
-out=$(python3 - "$PKG/fastfetch-config.jsonc" <<'PY'
+out=$(python3 - "$DISTRO/packages-src/ibex-wallpapers/fastfetch-config.jsonc" <<'PY'
 import json, re, sys
 text = open(sys.argv[1]).read()
 text = re.sub(r'(?m)^\s*//.*$', '', text)
@@ -165,8 +165,13 @@ PY
 assert_contains "fastfetch OS = nome versão arch" "$out" \
 	"{name} {version-id} {arch}"
 assert_not_contains "fastfetch sem pretty-name/base" "$out" "pretty"
-logo=$(cat "$PKG/fastfetch-logo.txt")
+logo=$(cat "$DISTRO/packages-src/ibex-wallpapers/fastfetch-logo.txt")
 assert_not_contains "logo fastfetch sem texto abaixo" "$logo" "Linux"
+assert_contains "logo fastfetch e a marca IX" "$logo" "██╗██╗"
+wall=$(cat "$DISTRO/packages-src/ibex-wallpapers/APKBUILD")
+assert_contains "IX instalada como ibex-ix (Settings/KInfoCenter)" "$wall" "apps/ibex-ix.png"
+assert_contains "distributor-logo p/ GNOME" "$wall" "apps/distributor-logo.png"
+assert_contains "bode instalada como ibex-logo" "$wall" "apps/ibex-logo.png"
 
 # --- Discover só Flatpak de fábrica (Wilson, 29/12/2026) ---
 # Backend APK, AppStream externo e Featured apk:// aposentados;

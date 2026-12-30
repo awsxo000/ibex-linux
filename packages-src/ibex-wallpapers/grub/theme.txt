@@ -1,0 +1,43 @@
+# Tema GRUB do Ibex Linux: bode principal sobre verde-petroleo.
+title-text: ""
+desktop-color: "#08333d"
+terminal-font: "Unifont Regular 16"
++ image {
+    left = 50%-128
+    top = 8%
+    width = 256
+    height = 256
+    file = "logo.png"
+}
++ label {
+    left = 0
+    top = 8%+272
+    width = 100%
+    align = "center"
+    text = "Ibex Linux"
+    color = "#ffffff"
+    font = "Unifont Regular 16"
+}
++ boot_menu {
+    left = 25%
+    top = 55%
+    width = 50%
+    height = 35%
+    item_color = "#cfe8e2"
+    selected_item_color = "#ffffff"
+    item_font = "Unifont Regular 16"
+    selected_item_font = "Unifont Regular 16"
+    item_height = 28
+    item_padding = 4
+    item_spacing = 4
+}
++ progress_bar {
+    id = "__timeout__"
+    left = 25%
+    top = 92%
+    width = 50%
+    height = 8
+    fg_color = "#8ac926"
+    bg_color = "#0d4a57"
+    border_color = "#0d4a57"
+}
