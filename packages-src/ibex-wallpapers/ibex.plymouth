@@ -1,0 +1,54 @@
+[Plymouth Theme]
+Name=Ibex
+Description=Ibex Linux: bode no centro, spinner abaixo, fundo verde-petróleo escuro
+ModuleName=two-step
+
+[two-step]
+Font=DejaVu Sans 12
+TitleFont=DejaVu Sans 30
+ImageDir=/usr/share/plymouth/themes/ibex
+DialogHorizontalAlignment=.5
+DialogVerticalAlignment=.382
+TitleHorizontalAlignment=.5
+TitleVerticalAlignment=.382
+HorizontalAlignment=.5
+VerticalAlignment=.7
+WatermarkHorizontalAlignment=.5
+WatermarkVerticalAlignment=.45
+Transition=none
+TransitionDuration=0.0
+BackgroundStartColor=0x07120f
+BackgroundEndColor=0x0b1512
+ProgressBarBackgroundColor=0x123c33
+ProgressBarForegroundColor=0xa3e635
+MessageBelowAnimation=true
+
+[boot-up]
+UseEndAnimation=false
+
+[shutdown]
+UseEndAnimation=false
+
+[reboot]
+UseEndAnimation=false
+
+[updates]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+_Title=Instalando atualizações…
+_SubTitle=Não desligue o computador
+
+[system-upgrade]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+_Title=Atualizando o sistema…
+_SubTitle=Não desligue o computador
+
+[firmware-upgrade]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+_Title=Atualizando o firmware…
+_SubTitle=Não desligue o computador

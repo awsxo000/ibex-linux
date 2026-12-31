@@ -1,5 +1,5 @@
 {
-    // Ibex Linux: marca IX no fastfetch, só o desenho sem
+    // Ibex Linux: marca IX em ASCII no fastfetch (variante C, Wilson 31/12/2026), só o desenho sem
     // texto abaixo (Wilson, 27/12/2026 21:18). Linha OS sem o
     // "(base Alpine Linux 3.25)" do PRETTY_NAME (Wilson,
     // 28/12/2026): nome + versão + arquitetura.
@@ -7,7 +7,7 @@
     "logo": {
         "type": "file",
         "source": "/usr/share/ibex/fastfetch-logo.txt",
-        "color": { "1": "green", "2": "cyan" }
+        "color": { "1": "#2dd4bf", "2": "#a3e635" }
     },
     "modules": [
         "title", "separator",

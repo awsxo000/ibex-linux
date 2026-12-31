@@ -162,7 +162,7 @@ export LANG=pt_BR.UTF-8
 export LANGUAGE=pt_BR:pt:en
 EOF
 
-# Plymouth tema spinner (Wilson, 28/12/2026) no live: o plugin
+# Plymouth tema ibex (bode + spinner) (Wilson, 28/12/2026) no live: o plugin
 # do OpenRC sobe o splash na fase dos serviços e encerra antes
 # do SDDM; Esc mostra os detalhes (erro não fica escondido).
 # No sistema instalado quem define é o post-install do
@@ -170,7 +170,7 @@ EOF
 mkdir -p "$tmp"/etc/plymouth
 makefile root:root 0644 "$tmp"/etc/plymouth/plymouthd.conf <<EOF
 [Daemon]
-Theme=spinner
+Theme=ibex
 EOF
 
 # Visual: temas padrão do KDE, sem forçar esquema de cores nem ícones.

@@ -7,7 +7,7 @@
 # (scripts/test-ibex-desktop.sh); no sistema são os reais.
 set -eu
 
-# --- Plymouth: tema spinner (pedido do Wilson, 28/12/2026) ---
+# --- Plymouth: tema ibex, bode + spinner (Wilson, 31/12/2026) ---
 # O plugin do OpenRC (plymouth-openrc-plugin) sobe o plymouthd
 # na fase do OpenRC e encerra antes do login gráfico; a fase
 # do initramfs (senha LUKS, erro de montagem) continua em
@@ -18,14 +18,19 @@ plymouth_conf=${IBEX_PLYMOUTH_CONF:-/etc/plymouth/plymouthd.conf}
 if [ -d "$(dirname "$plymouth_conf")" ] || [ -n "${IBEX_PLYMOUTH_CONF:-}" ]; then
 	mkdir -p "$(dirname "$plymouth_conf")"
 	if [ ! -f "$plymouth_conf" ]; then
-		printf '[Daemon]\nTheme=spinner\n' > "$plymouth_conf"
+		printf '[Daemon]\nTheme=ibex\n' > "$plymouth_conf"
 	elif ! grep -q '^Theme=' "$plymouth_conf"; then
 		if grep -q '^\[Daemon\]' "$plymouth_conf"; then
-			sed -i 's/^\[Daemon\]/[Daemon]\nTheme=spinner/' \
+			sed -i 's/^\[Daemon\]/[Daemon]\nTheme=ibex/' \
 				"$plymouth_conf"
 		else
-			printf '\n[Daemon]\nTheme=spinner\n' >> "$plymouth_conf"
+			printf '\n[Daemon]\nTheme=ibex\n' >> "$plymouth_conf"
 		fi
+	fi
+	# Migra o padrão antigo (spinner) para o tema ibex; tema
+	# manual diferente continua respeitado.
+	if grep -qx 'Theme=spinner' "$plymouth_conf"; then
+		sed -i 's/^Theme=spinner$/Theme=ibex/' "$plymouth_conf"
 	fi
 fi
 

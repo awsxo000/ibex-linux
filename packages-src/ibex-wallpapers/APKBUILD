@@ -27,7 +27,7 @@
 # Arte: Projeto Ibex Linux, CC-BY-SA-4.0.
 pkgname=ibex-wallpapers
 pkgver=0.2.0
-pkgrel=5
+pkgrel=6
 pkgdesc="Ibex Linux: wallpapers e identidade (logos bode/IX, fastfetch)"
 url="https://ibex-linux.pages.dev/"
 arch="noarch"
@@ -44,7 +44,7 @@ depends="qt6-qtimageformats"
 provides="breeze-wallpapers"
 options="!check"
 source="$pkgname-$pkgver.tar.gz
-	fastfetch-logo.txt fastfetch-config.jsonc
+	fastfetch-logo.txt fastfetch-config.jsonc ibex.plymouth
 	icons/ibex-logo-16.png icons/ibex-logo-22.png
 	icons/ibex-logo-24.png icons/ibex-logo-32.png
 	icons/ibex-logo-48.png icons/ibex-logo-64.png
@@ -102,6 +102,25 @@ package() {
 		"$pkgdir/usr/share/ibex/fastfetch-logo.txt"
 	install -Dm644 "$srcdir/fastfetch-config.jsonc" \
 		"$pkgdir/etc/fastfetch/config.jsonc"
+	# Tema Plymouth do Ibex (Wilson, 31/12/2026): bode no
+	# centro (watermark), spinner do tema spinner reaproveitado
+	# por link, fundo verde-petróleo escuro. Sem binário novo.
+	install -Dm644 "$srcdir/ibex.plymouth" \
+		"$pkgdir/usr/share/plymouth/themes/ibex/ibex.plymouth"
+	install -Dm644 "$srcdir/ibex-logo-256.png" \
+		"$pkgdir/usr/share/plymouth/themes/ibex/watermark.png"
+	for i in $(seq 1 30); do
+		ln -s ../spinner/throbber-$(printf '%04d' "$i").png \
+			"$pkgdir/usr/share/plymouth/themes/ibex/"
+	done
+	for i in $(seq 1 36); do
+		ln -s ../spinner/animation-$(printf '%04d' "$i").png \
+			"$pkgdir/usr/share/plymouth/themes/ibex/"
+	done
+	for img in capslock entry bullet lock keyboard; do
+		ln -s ../spinner/$img.png \
+			"$pkgdir/usr/share/plymouth/themes/ibex/"
+	done
 	# Tema do GRUB (bode principal) e logo do login SDDM:
 	# o instalador copia o tema p/ /boot/grub/themes/ibex e
 	# aponta GRUB_THEME; o SDDM le o theme.conf.user daqui.
@@ -120,8 +139,9 @@ package() {
 }
 sha512sums="
 2b61228674161a5ec1bbc7f9230b0c7eea5ea9dc5e27893795c6439b472865bf335c5ed63e2e92d640f609192ca994c1eb11768a59b2695556b2ba8e660c02a3  ibex-wallpapers-0.2.0.tar.gz
-65dd80dee07fce79ffd4ba22aa993cf70b7b40252fe2f97a96769846d827cbacedb8dc853ddc3d76b7967f4ebcbce2217bf5e5ff52435a13cfefbf0c8b7ae0ff  fastfetch-logo.txt
-e7c98ef06d6a2ad242dfa5623c5592b2ffb854f07635267ec8fc62aa4f638402f64540cc2c06271fc44cf23284c44179773c4c4a9fb762a5f62619365893b531  fastfetch-config.jsonc
+1024809f75eaf921cb057a5ec280278ac56723c4e65fc0714468bf5a2426ef1295dc200e0fdc45f41f7a2f3976685dab1499eb0e91d5d5bb9d65b65ee67ff8e8  fastfetch-logo.txt
+ff9761ef719dfc326d4b65fcc21e80caeb85985e60c1354765f30aa123447436a769b261e4ea9ebab8ce84048edca6c20ab14d49e027d3eabc744bf98089dfea  fastfetch-config.jsonc
+4ab2aa79b95d63cb58f37d6854c58ba7c28a6d6e2075ee06ccbea14a1d51a195921ac456d34b88113ef33e622564af1fd76d319613c702746378eebb9fe95f7d  ibex.plymouth
 70f3315cabbd1e857c5618678523bddc240592ac56c47e088ce574a79c9f9b489d49e670561010cf483a05e888a6e80c727254f04f4783219a61c1c31ad05893  ibex-logo-16.png
 ab19aa3b1dfd1a479562f1d4a332d68679d917c83de1f46229c19f8b872245bfb8b778570673dceb413e87d2d0037eabd9fd0f200d15d65cc1bffb7a806e9bc9  ibex-logo-22.png
 262708ebb5e3b0e854a94634d0825c19bb22ba19c23e33f1b1dbc45db4019f76bc69a087b72d9b923014756dab10b6aae3b38ad364c76dcce5d4094ad4c75bbe  ibex-logo-24.png

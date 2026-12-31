@@ -167,7 +167,12 @@ assert_contains "fastfetch OS = nome versão arch" "$out" \
 assert_not_contains "fastfetch sem pretty-name/base" "$out" "pretty"
 logo=$(cat "$DISTRO/packages-src/ibex-wallpapers/fastfetch-logo.txt")
 assert_not_contains "logo fastfetch sem texto abaixo" "$logo" "Linux"
-assert_contains "logo fastfetch e a marca IX" "$logo" "██╗██╗"
+assert_contains "logo fastfetch e IX variante C" "$logo" '██████╗ ██╗  ██╗'
+assert_contains "logo fastfetch chevron verde-vivo" "$logo" '$2>$1'
+theme=$(cat "$DISTRO/packages-src/ibex-wallpapers/ibex.plymouth")
+assert_contains "plymouth tema ibex two-step" "$theme" "ModuleName=two-step"
+assert_contains "plymouth fundo verde-petroleo escuro" "$theme" "BackgroundStartColor=0x07120f"
+assert_contains "plymouth watermark centrado" "$theme" "WatermarkHorizontalAlignment=.5"
 wall=$(cat "$DISTRO/packages-src/ibex-wallpapers/APKBUILD")
 assert_contains "IX instalada como ibex-ix (Settings/KInfoCenter)" "$wall" "apps/ibex-ix.png"
 assert_contains "distributor-logo p/ GNOME" "$wall" "apps/distributor-logo.png"
@@ -243,7 +248,7 @@ IBEX_PLYMOUTH_CONF="$TMP/plymouth/plymouthd.conf" \
 	sh "$PKG/ibex-desktop.post-install"
 out=$(cat "$TMP/plymouth/plymouthd.conf" "$TMP/grub" \
 	"$TMP/issue" "$TMP/rc.conf" "$TMP/motd")
-assert_contains "plymouthd.conf com Theme=spinner" "$out" "Theme=spinner"
+assert_contains "plymouthd.conf com Theme=ibex" "$out" "Theme=ibex"
 assert_contains "GRUB ganha splash" "$out" 'loglevel=3 splash"'
 assert_contains "banner tty Ibex" "$out" "Ibex Linux"
 assert_contains "motd padrao vira Ibex" "$out" "Welcome to Ibex Linux!"
@@ -274,6 +279,13 @@ assert_contains "rc_verbose forçado p/ no" "$out" "rc_verbose=no"
 assert_contains "rc_interactive explícito preservado" "$out" \
 	'rc_interactive="YES"'
 assert_contains "motd do usuario preservado" "$out" "motd do usuario"
+
+printf '[Daemon]\nTheme=spinner\n' > "$TMP/plymouth/plymouthd.conf"
+IBEX_PLYMOUTH_CONF="$TMP/plymouth/plymouthd.conf" \
+	IBEX_GRUB_DEFAULT="$TMP/grub" IBEX_ISSUE_FILE="$TMP/issue" \
+	IBEX_RC_CONF="$TMP/rc.conf" IBEX_MOTD_FILE="$TMP/motd" \
+	sh "$PKG/ibex-desktop.post-install"
+assert_contains "spinner padrao antigo migra p/ ibex" "$(cat "$TMP/plymouth/plymouthd.conf")" "Theme=ibex"
 
 # --- Sincronia de pacotes e checksums das fontes ---
 if sh "$DISTRO/scripts/check-desktop-sync.sh" > "$TMP/sync.log" 2>&1; then
