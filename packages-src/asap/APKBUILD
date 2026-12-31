@@ -17,7 +17,7 @@
 # checksums com "abuild checksum") e depois "make installer-iso".
 pkgname=asap
 pkgver=0.1.0
-pkgrel=47
+pkgrel=50
 pkgdesc="ASAP (assistente) + Ibex Installer do Ibex Linux (base Alpine)"
 url="https://ibex-linux.pages.dev/"
 arch="x86_64"
@@ -50,5 +50,5 @@ package() {
 # à mão: se o tarball mudar e isto não, o abuild recusa o build —
 # que é exatamente a proteção que queremos.
 sha512sums="
-684acaa46c11cfaa74faa60ee0bd6380637ef940e90d219e4d216fffc16fccb61224b4539dc8b3ace1670b00b8598c2b2c1a8647a5b0ed751d44eb0ca652ddcf  asap-src.tar.gz
+7995ed99f6cb14ce275d1c7ac214569c8ba294efefa8c70fe57fccc5a8462b7a5e0e9ba11a7d92e58b83497458149a79b3d09814d6ce252e2e89ad6708bbdc54  asap-src.tar.gz
 "
