@@ -27,14 +27,22 @@
 # Arte: Projeto Ibex Linux, CC-BY-SA-4.0.
 pkgname=ibex-wallpapers
 pkgver=0.2.0
-pkgrel=7
-pkgdesc="Ibex Linux: wallpapers e identidade (logos bode/IX, fastfetch)"
+pkgrel=8
+pkgdesc="Ibex Linux: wallpapers e identidade (logos bode/IX, fastfetch, Plymouth)"
 url="https://ibex-linux.pages.dev/"
 arch="noarch"
 license="CC-BY-SA-4.0"
 # As imagens são WebP: sem o plugin qwebp do Qt o Plasma/SDDM não as
 # carrega (o Gwenview já puxa o pacote, mas a dependência é nossa).
-depends="qt6-qtimageformats"
+# Plymouth independente do desktop (Wilson, 31/12/2026): este é o
+# pacote comum aos dois desktops, então a pilha do splash (binários
+# do Alpine, nenhum nosso) e a ativação do tema ibex
+# (post-install) moram aqui — no GNOME faltavam os dois quando só
+# o meta-pacote KDE os trazia. plymouth-themes é dono do tema
+# spinner, cujas imagens o tema ibex reaproveita por link.
+depends="qt6-qtimageformats
+	plymouth plymouth-themes plymouth-drm plymouth-openrc-plugin"
+install="$pkgname.post-install"
 # O breeze-wallpapers (install_if do breeze, KDE 6.8) dono de
 # /usr/share/wallpapers/Next/ como diretório conflita com o nosso
 # link Next -> IbexPicoAurora: o apk abortava a instalação
@@ -106,6 +114,8 @@ package() {
 	# no centro (watermark 128px, era 256px — Wilson pediu
 	# diminuir), spinner do tema spinner reaproveitado por
 	# link, fundo verde-petróleo escuro. Sem binário novo.
+	# Quem ativa (Theme=ibex, splash no GRUB, rc_verbose) é o
+	# post-install deste pacote, igual no KDE e no GNOME.
 	install -Dm644 "$srcdir/ibex.plymouth" \
 		"$pkgdir/usr/share/plymouth/themes/ibex/ibex.plymouth"
 	install -Dm644 "$srcdir/ibex-logo-128.png" \

@@ -4,7 +4,7 @@
 # Mantenha esta lista sincronizada com packages/kde-plasma.txt.
 pkgname=ibex-desktop
 pkgver=0.1.0
-pkgrel=25
+pkgrel=26
 pkgdesc="Ibex Linux: ambiente desktop KDE Plasma (meta-pacote)"
 url="https://ibex-linux.pages.dev/"
 arch="noarch"
@@ -145,6 +145,10 @@ package() {
 	# Logos (bode/IX), LOGO do os-release e fastfetch: no
 	# ibex-wallpapers, presente nos dois desktops (no GNOME
 	# o LOGO nao tinha icone quando so o KDE os trazia).
+	# Plymouth idem (Wilson, 31/12/2026): pilha e ativação do
+	# tema ibex no pacote comum, independente de KDE/GNOME; o
+	# depends acima mantém a lista KDE explícita e sincronizada
+	# com packages/kde-plasma.txt (check-desktop-sync.sh).
 	# Discover só Flatpak de fábrica (Wilson, 29/12/2026,
 	# substituindo o backend APK): a pilha vem no depends
 	# (flatpak + discover-backend-flatpak) e o Flathub do

@@ -166,7 +166,8 @@ EOF
 # do OpenRC sobe o splash na fase dos serviços e encerra antes
 # do SDDM; Esc mostra os detalhes (erro não fica escondido).
 # No sistema instalado quem define é o post-install do
-# ibex-desktop, respeitando tema trocado pelo usuário.
+# ibex-wallpapers (pacote comum KDE/GNOME), respeitando tema
+# trocado pelo usuário.
 mkdir -p "$tmp"/etc/plymouth
 makefile root:root 0644 "$tmp"/etc/plymouth/plymouthd.conf <<EOF
 [Daemon]

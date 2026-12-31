@@ -2,7 +2,8 @@
 # Testes locais das correções do ibex-desktop (28/12/2026):
 # Kickoff seguindo o tema, prompt do bash, fastfetch sem
 # "(base Alpine...)", Discover só Flatpak de fábrica
-# e Plymouth spinner no post-install. Sem VM: Plasma/dbus-send e
+# e Plymouth independente de KDE/GNOME (pacote comum
+# ibex-wallpapers). Sem VM: Plasma/dbus-send e
 # kwriteconfig6 são stubs que registram a chamada; o que só
 # o boot/sessão real prova fica fora daqui.
 #
@@ -236,62 +237,109 @@ assert_contains "autostart chama /usr/bin/ibex-pin-discover" \
 assert_contains "Info Center AMD/Intel no depends" "$apkbuild" \
 	"qt6-qtgraphs libva-utils mesa-vulkan-ati"
 
-# --- Plymouth: post-install define spinner e splash ---
-# IBEX_ISSUE_FILE/IBEX_RC_CONF sempre no TMP: sem eles o
-# post-install escreveria no /etc real de quem roda o teste.
-mkdir -p "$TMP/plymouth"
-printf 'GRUB_CMDLINE_LINUX_DEFAULT="quiet loglevel=3"\n' > "$TMP/grub"
-printf '#rc_verbose=no\n#rc_interactive="YES"\n' > "$TMP/rc.conf"
-printf 'Welcome to Alpine!\n' > "$TMP/motd"
-printf 'legado\n' > "$TMP/asap-nix-profile.sh"
-printf 'legado\n' > "$TMP/asap-nix-plasma.sh"
-IBEX_PLYMOUTH_CONF="$TMP/plymouth/plymouthd.conf" \
-	IBEX_GRUB_DEFAULT="$TMP/grub" \
-	IBEX_ISSUE_FILE="$TMP/issue" \
-	IBEX_RC_CONF="$TMP/rc.conf" IBEX_MOTD_FILE="$TMP/motd" \
-	IBEX_LEGACY_PROFILE_ENV="$TMP/asap-nix-profile.sh" \
-	IBEX_LEGACY_PLASMA_ENV="$TMP/asap-nix-plasma.sh" \
-	sh "$PKG/ibex-desktop.post-install"
-out=$(cat "$TMP/plymouth/plymouthd.conf" "$TMP/grub" \
-	"$TMP/issue" "$TMP/rc.conf" "$TMP/motd")
-assert_contains "plymouthd.conf com Theme=ibex" "$out" "Theme=ibex"
-assert_contains "GRUB ganha splash" "$out" 'loglevel=3 splash"'
-assert_contains "banner tty Ibex" "$out" "Ibex Linux"
-assert_contains "motd padrao vira Ibex" "$out" "Welcome to Ibex Linux!"
-assert_contains "rc_verbose=no ativo" "$out" "rc_verbose=no"
-assert_contains "rc_interactive desligado p/ o plugin" "$out" \
-	'rc_interactive="NO"'
-assert_not_contains "sem EINFO_QUIET global (Esc/erro ficam)" \
-	"$out" "EINFO_QUIET"
-[ ! -e "$TMP/asap-nix-profile.sh" ] && [ ! -e "$TMP/asap-nix-plasma.sh" ] \
-	&& ok "post-install remove env legado asap-nix.sh" \
+# --- Plymouth independente de KDE/GNOME (Wilson, 31/12/2026) ---
+# A ativação mora no pacote comum ibex-wallpapers (presente
+# nos dois desktops): pilha Plymouth no depends dele e
+# post-install próprio. O meta-pacote KDE não duplica mais.
+# Simulação: raiz KDE roda os dois post-installs; raiz GNOME
+# roda só o do pacote comum (sem ibex-desktop) — as duas têm
+# de terminar com Theme=ibex, splash no GRUB e rc limpo.
+# IBEX_* sempre no TMP: sem eles os post-installs escreveriam
+# no /etc real de quem roda o teste.
+WALL=$DISTRO/packages-src/ibex-wallpapers
+wall_apk=$(cat "$WALL/APKBUILD")
+assert_contains "wallpapers pkgrel 8 (Plymouth comum)" "$wall_apk" "pkgrel=8"
+assert_contains "wallpapers depende da pilha Plymouth" "$wall_apk" \
+	"plymouth plymouth-themes plymouth-drm plymouth-openrc-plugin"
+assert_contains "wallpapers declara post-install" "$wall_apk" \
+	'install="$pkgname.post-install"'
+[ -f "$WALL/ibex-wallpapers.post-install" ] \
+	&& ok "ibex-wallpapers.post-install existe" \
+	|| not_ok "ibex-wallpapers.post-install sumiu"
+assert_contains "links throbber do spinner" "$wall_apk" "throbber-"
+assert_contains "links animation do spinner" "$wall_apk" "animation-"
+assert_contains "links capslock/entry/bullet/lock/keyboard" "$wall_apk" \
+	"for img in capslock entry bullet lock keyboard"
+assert_contains "desktop pkgrel 26 (sem duplicacao)" \
+	"$(cat "$PKG/APKBUILD")" "pkgrel=26"
+desktop_post=$(cat "$PKG/ibex-desktop.post-install")
+assert_not_contains "desktop sem Theme=ibex duplicado" \
+	"$desktop_post" "Theme=ibex"
+assert_not_contains "desktop sem splash duplicado" \
+	"$desktop_post" 'splash"'
+assert_not_contains "desktop sem rc_verbose duplicado" \
+	"$desktop_post" "rc_verbose=no"
+
+plymouth_root() { # raiz desktop(kde|gnome): instala como o apk faria
+	mkdir -p "$1/plymouth"
+	printf 'GRUB_CMDLINE_LINUX_DEFAULT="quiet loglevel=3"\n' > "$1/grub"
+	printf '#rc_verbose=no\n#rc_interactive="YES"\n' > "$1/rc.conf"
+	printf 'Welcome to Alpine!\n' > "$1/motd"
+	printf 'legado\n' > "$1/asap-nix-profile.sh"
+	printf 'legado\n' > "$1/asap-nix-plasma.sh"
+	IBEX_PLYMOUTH_CONF="$1/plymouth/plymouthd.conf" \
+		IBEX_GRUB_DEFAULT="$1/grub" IBEX_RC_CONF="$1/rc.conf" \
+		sh "$WALL/ibex-wallpapers.post-install"
+	if [ "$2" = kde ]; then
+		IBEX_ISSUE_FILE="$1/issue" IBEX_MOTD_FILE="$1/motd" \
+			IBEX_LEGACY_PROFILE_ENV="$1/asap-nix-profile.sh" \
+			IBEX_LEGACY_PLASMA_ENV="$1/asap-nix-plasma.sh" \
+			sh "$PKG/ibex-desktop.post-install"
+	fi
+}
+
+for desktop in kde gnome; do
+	root="$TMP/$desktop"
+	plymouth_root "$root" "$desktop"
+	out=$(cat "$root/plymouth/plymouthd.conf" "$root/grub" "$root/rc.conf")
+	assert_contains "$desktop: plymouthd.conf com Theme=ibex" \
+		"$out" "Theme=ibex"
+	assert_contains "$desktop: GRUB ganha splash" "$out" 'loglevel=3 splash"'
+	assert_contains "$desktop: rc_verbose=no ativo" "$out" "rc_verbose=no"
+	assert_contains "$desktop: rc_interactive desligado p/ o plugin" \
+		"$out" 'rc_interactive="NO"'
+	assert_not_contains "$desktop: sem EINFO_QUIET global (Esc/erro ficam)" \
+		"$out" "EINFO_QUIET"
+done
+out=$(cat "$TMP/kde/issue" "$TMP/kde/motd")
+assert_contains "kde: banner tty Ibex" "$out" "Ibex Linux"
+assert_contains "kde: motd padrao vira Ibex" "$out" "Welcome to Ibex Linux!"
+[ ! -e "$TMP/kde/asap-nix-profile.sh" ] \
+	&& [ ! -e "$TMP/kde/asap-nix-plasma.sh" ] \
+	&& ok "kde: post-install remove env legado asap-nix.sh" \
 	|| not_ok "env legado asap-nix.sh ficou"
 
-# Idempotente e respeita tema/splash/rc_interactive já escolhidos.
-printf '[Daemon]\nTheme=breeze\n' > "$TMP/plymouth/plymouthd.conf"
-printf 'rc_verbose=yes\nrc_interactive="YES"\n' > "$TMP/rc.conf"
-printf 'motd do usuario\n' > "$TMP/motd"
-IBEX_PLYMOUTH_CONF="$TMP/plymouth/plymouthd.conf" \
-	IBEX_GRUB_DEFAULT="$TMP/grub" \
-	IBEX_ISSUE_FILE="$TMP/issue" \
-	IBEX_RC_CONF="$TMP/rc.conf" IBEX_MOTD_FILE="$TMP/motd" \
-	IBEX_LEGACY_PROFILE_ENV="$TMP/asap-nix-profile.sh" \
-	IBEX_LEGACY_PLASMA_ENV="$TMP/asap-nix-plasma.sh" \
-	sh "$PKG/ibex-desktop.post-install"
-out=$(cat "$TMP/plymouth/plymouthd.conf" "$TMP/grub" "$TMP/rc.conf" "$TMP/motd")
-assert_contains "tema manual do usuário preservado" "$out" "Theme=breeze"
-assert_not_contains "splash não duplica" "$out" "splash splash"
-assert_contains "rc_verbose forçado p/ no" "$out" "rc_verbose=no"
-assert_contains "rc_interactive explícito preservado" "$out" \
-	'rc_interactive="YES"'
-assert_contains "motd do usuario preservado" "$out" "motd do usuario"
+# Idempotente e respeita tema/splash/rc_interactive já
+# escolhidos — na raiz GNOME, só com o pacote comum.
+root="$TMP/gnome"
+printf '[Daemon]\nTheme=breeze\n' > "$root/plymouth/plymouthd.conf"
+printf 'rc_verbose=yes\nrc_interactive="YES"\n' > "$root/rc.conf"
+IBEX_PLYMOUTH_CONF="$root/plymouth/plymouthd.conf" \
+	IBEX_GRUB_DEFAULT="$root/grub" IBEX_RC_CONF="$root/rc.conf" \
+	sh "$WALL/ibex-wallpapers.post-install"
+out=$(cat "$root/plymouth/plymouthd.conf" "$root/grub" "$root/rc.conf")
+assert_contains "gnome: tema manual do usuário preservado" \
+	"$out" "Theme=breeze"
+assert_not_contains "gnome: splash não duplica" "$out" "splash splash"
+assert_contains "gnome: rc_verbose forçado p/ no" "$out" "rc_verbose=no"
+assert_contains "gnome: rc_interactive explícito preservado" \
+	"$out" 'rc_interactive="YES"'
 
-printf '[Daemon]\nTheme=spinner\n' > "$TMP/plymouth/plymouthd.conf"
-IBEX_PLYMOUTH_CONF="$TMP/plymouth/plymouthd.conf" \
-	IBEX_GRUB_DEFAULT="$TMP/grub" IBEX_ISSUE_FILE="$TMP/issue" \
-	IBEX_RC_CONF="$TMP/rc.conf" IBEX_MOTD_FILE="$TMP/motd" \
+printf '[Daemon]\nTheme=spinner\n' > "$root/plymouth/plymouthd.conf"
+IBEX_PLYMOUTH_CONF="$root/plymouth/plymouthd.conf" \
+	IBEX_GRUB_DEFAULT="$root/grub" IBEX_RC_CONF="$root/rc.conf" \
+	sh "$WALL/ibex-wallpapers.post-install"
+assert_contains "gnome: spinner padrao antigo migra p/ ibex" \
+	"$(cat "$root/plymouth/plymouthd.conf")" "Theme=ibex"
+
+# motd do usuário preservado (post-install KDE).
+printf 'motd do usuario\n' > "$TMP/kde/motd"
+IBEX_ISSUE_FILE="$TMP/kde/issue" IBEX_MOTD_FILE="$TMP/kde/motd" \
+	IBEX_LEGACY_PROFILE_ENV="$TMP/kde/asap-nix-profile.sh" \
+	IBEX_LEGACY_PLASMA_ENV="$TMP/kde/asap-nix-plasma.sh" \
 	sh "$PKG/ibex-desktop.post-install"
-assert_contains "spinner padrao antigo migra p/ ibex" "$(cat "$TMP/plymouth/plymouthd.conf")" "Theme=ibex"
+assert_contains "kde: motd do usuario preservado" \
+	"$(cat "$TMP/kde/motd")" "motd do usuario"
 
 # --- Sincronia de pacotes e checksums das fontes ---
 if sh "$DISTRO/scripts/check-desktop-sync.sh" > "$TMP/sync.log" 2>&1; then
@@ -300,22 +348,27 @@ else
 	not_ok "kde-plasma.txt divergiu do ibex-desktop" "$(cat "$TMP/sync.log")"
 fi
 
-out=$(cd "$PKG" && python3 - <<'PY'
+for pkgdir in "$PKG" "$WALL"; do
+	out=$(cd "$pkgdir" && python3 - <<'PY'
 import hashlib, pathlib, re
 apk = pathlib.Path('APKBUILD').read_text()
 sums = {name: h for h, name in
         re.findall(r'^([0-9a-f]{128})  (\S+)$', apk, re.M)}
-# sha512sums usa nomes-base; fontes com subdir (icons/) idem.
+# sha512sums usa nomes-base; fontes com subdir (icons/,
+# marca/, grub/) idem — busca recursiva pelo nome.
 bad = []
 for name, expected in sums.items():
-    paths = [pathlib.Path(name)] + list(pathlib.Path('icons').glob(name))
-    path = next((p for p in paths if p.exists()), None)
+    paths = [pathlib.Path(name)] + list(pathlib.Path('.').rglob(name))
+    path = next((p for p in paths if p.is_file()), None)
     if path is None or hashlib.sha512(path.read_bytes()).hexdigest() != expected:
         bad.append(name)
 print('DIVERGEM: ' + ' '.join(bad) if bad else 'checksums ok')
 PY
-)
-assert_contains "sha512sums conferem com as fontes" "$out" "checksums ok"
+	)
+	assert_contains "sha512sums conferem ($(basename "$pkgdir"))" \
+		"$out" "checksums ok"
+done
+
 
 echo
 echo "$pass passaram, $fail falharam"

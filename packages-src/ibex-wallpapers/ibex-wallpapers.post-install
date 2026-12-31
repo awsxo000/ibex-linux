@@ -1,0 +1,83 @@
+#!/bin/sh
+# Pós-instalação do pacote comum ibex-wallpapers (presente no
+# KDE e no GNOME): ativa o Plymouth do Ibex independente do
+# desktop (Wilson, 31/12/2026 — "Plymouth precisa estar
+# independente de GNOME ou KDE"). Antes a ativação morava no
+# post-install do ibex-desktop (meta-pacote KDE) e no GNOME o
+# tema ibex existia mas nunca era ativado. Roda na instalação
+# e a cada upgrade do pacote; tudo aqui é idempotente e
+# respeita escolha manual do usuário.
+#
+# Caminhos sobrescrevíveis por ambiente só para teste local
+# (scripts/test-ibex-desktop.sh); no sistema são os reais.
+set -eu
+
+# --- Plymouth: tema ibex, bode + spinner (Wilson, 31/12/2026) ---
+# O plugin do OpenRC (plymouth-openrc-plugin) sobe o plymouthd
+# na fase do OpenRC e encerra antes do login gráfico; a fase
+# do initramfs (senha LUKS, erro de montagem) continua em
+# texto, e Esc mostra os detalhes — erro real não fica
+# escondido atrás do splash. Só define o tema se ainda não
+# houver um escolhido: tema trocado pelo usuário fica.
+plymouth_conf=${IBEX_PLYMOUTH_CONF:-/etc/plymouth/plymouthd.conf}
+if [ -d "$(dirname "$plymouth_conf")" ] || [ -n "${IBEX_PLYMOUTH_CONF:-}" ]; then
+	mkdir -p "$(dirname "$plymouth_conf")"
+	if [ ! -f "$plymouth_conf" ]; then
+		printf '[Daemon]\nTheme=ibex\n' > "$plymouth_conf"
+	elif ! grep -q '^Theme=' "$plymouth_conf"; then
+		if grep -q '^\[Daemon\]' "$plymouth_conf"; then
+			sed -i 's/^\[Daemon\]/[Daemon]\nTheme=ibex/' \
+				"$plymouth_conf"
+		else
+			printf '\n[Daemon]\nTheme=ibex\n' >> "$plymouth_conf"
+		fi
+	fi
+	# Migra o padrão antigo (spinner) para o tema ibex; tema
+	# manual diferente continua respeitado.
+	if grep -qx 'Theme=spinner' "$plymouth_conf"; then
+		sed -i 's/^Theme=spinner$/Theme=ibex/' "$plymouth_conf"
+	fi
+fi
+
+# Sem "splash" na linha de comando do kernel o plymouthd nem
+# mostra o tema. Acrescenta ao GRUB se ele já estiver
+# configurado e ainda não tiver; não mexe em outras opções
+# (quiet/loglevel ficam como o instalador/usuário deixou).
+grub_default=${IBEX_GRUB_DEFAULT:-/etc/default/grub}
+if [ -f "$grub_default" ] \
+	&& grep -q '^GRUB_CMDLINE_LINUX_DEFAULT=' "$grub_default" \
+	&& ! grep -q '^GRUB_CMDLINE_LINUX_DEFAULT=.*\<splash\>' "$grub_default"; then
+	sed -i 's/^\(GRUB_CMDLINE_LINUX_DEFAULT="[^"]*\)"/\1 splash"/' \
+		"$grub_default"
+fi
+
+# Boot limpo antes do spinner: o plugin do Plymouth assume a
+# tela na fase dos serviços; erro real e prompt LUKS
+# (initramfs, texto) continuam visíveis, Esc mostra detalhes.
+# Limite honesto: rc_verbose=no só corta a saída extra
+# (veinfo); as linhas normais do sysinit e o "Starting
+# plymouthd" do plugin, anteriores ao splash, não têm chave
+# no rc.conf — a única forma de calá-las seria EINFO_QUIET
+# global, que também apagaria os detalhes do Esc e o retorno
+# do rc-service manual, então não é usada. O modo interativo
+# ("Press I...") é o que o plugin pede desligado: sem ele,
+# nada pede tecla antes do spinner. Valor explícito do
+# usuário é respeitado.
+rc_conf=${IBEX_RC_CONF:-/etc/rc.conf}
+if [ -f "$rc_conf" ]; then
+	if grep -q '^#\?rc_verbose=' "$rc_conf"; then
+		sed -i 's/^#\?rc_verbose=.*/rc_verbose=no/' "$rc_conf"
+	else
+		printf 'rc_verbose=no\n' >> "$rc_conf"
+	fi
+	if grep -q '^rc_interactive=' "$rc_conf"; then
+		: # escolha explícita do usuário: fica como está
+	elif grep -q '^#rc_interactive=' "$rc_conf"; then
+		sed -i 's/^#rc_interactive=.*/rc_interactive="NO"/' \
+			"$rc_conf"
+	else
+		printf 'rc_interactive="NO"\n' >> "$rc_conf"
+	fi
+fi
+
+exit 0
