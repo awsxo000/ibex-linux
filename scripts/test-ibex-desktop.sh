@@ -173,6 +173,12 @@ theme=$(cat "$DISTRO/packages-src/ibex-wallpapers/ibex.plymouth")
 assert_contains "plymouth tema ibex two-step" "$theme" "ModuleName=two-step"
 assert_contains "plymouth fundo verde-petroleo escuro" "$theme" "BackgroundStartColor=0x07120f"
 assert_contains "plymouth watermark centrado" "$theme" "WatermarkHorizontalAlignment=.5"
+assert_contains "plymouth bode menor (watermark 128px)" \
+	"$(cat "$DISTRO/packages-src/ibex-wallpapers/APKBUILD")" \
+	'install -Dm644 "$srcdir/ibex-logo-128.png"'
+assert_not_contains "plymouth sem watermark 256px" \
+	"$(cat "$DISTRO/packages-src/ibex-wallpapers/APKBUILD")" \
+	'install -Dm644 "$srcdir/ibex-logo-256.png"'
 wall=$(cat "$DISTRO/packages-src/ibex-wallpapers/APKBUILD")
 assert_contains "IX instalada como ibex-ix (Settings/KInfoCenter)" "$wall" "apps/ibex-ix.png"
 assert_contains "distributor-logo p/ GNOME" "$wall" "apps/distributor-logo.png"

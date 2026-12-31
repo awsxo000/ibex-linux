@@ -27,7 +27,7 @@
 # Arte: Projeto Ibex Linux, CC-BY-SA-4.0.
 pkgname=ibex-wallpapers
 pkgver=0.2.0
-pkgrel=6
+pkgrel=7
 pkgdesc="Ibex Linux: wallpapers e identidade (logos bode/IX, fastfetch)"
 url="https://ibex-linux.pages.dev/"
 arch="noarch"
@@ -102,12 +102,13 @@ package() {
 		"$pkgdir/usr/share/ibex/fastfetch-logo.txt"
 	install -Dm644 "$srcdir/fastfetch-config.jsonc" \
 		"$pkgdir/etc/fastfetch/config.jsonc"
-	# Tema Plymouth do Ibex (Wilson, 31/12/2026): bode no
-	# centro (watermark), spinner do tema spinner reaproveitado
-	# por link, fundo verde-petróleo escuro. Sem binário novo.
+	# Tema Plymouth do Ibex (Wilson, 31/12/2026): bode menor
+	# no centro (watermark 128px, era 256px — Wilson pediu
+	# diminuir), spinner do tema spinner reaproveitado por
+	# link, fundo verde-petróleo escuro. Sem binário novo.
 	install -Dm644 "$srcdir/ibex.plymouth" \
 		"$pkgdir/usr/share/plymouth/themes/ibex/ibex.plymouth"
-	install -Dm644 "$srcdir/ibex-logo-256.png" \
+	install -Dm644 "$srcdir/ibex-logo-128.png" \
 		"$pkgdir/usr/share/plymouth/themes/ibex/watermark.png"
 	for i in $(seq 1 30); do
 		ln -s ../spinner/throbber-$(printf '%04d' "$i").png \
