@@ -41,9 +41,9 @@ em `docs/`.
   [`awsxo000/alpinora-linux`](https://github.com/awsxo000/alpinora-linux)
   (nome anterior à renomeação para Ibex Linux em 24/12/2026; renomear
   o repositório é decisão pendente do Wilson — a URL acima é a real).
-- [`asap`](https://github.com/awsxo000/asap): o ASAP (assistente) e o
+- [`ibex-installer`](https://github.com/awsxo000/ibex-installer): o Ibex Fix (assistente) e o
   Ibex Installer, desenvolvidos em repo separado e consumidos aqui
-  como pacote (`make asap-package ASAP_SRC=/caminho/do/asap`).
+  como pacote (`make installer-package IBEX_INSTALLER_SRC=/caminho/do/ibex-installer`).
 - Repositório APK próprio publicado por HTTPS: ainda não existe
   infraestrutura/URL; o ponto de configuração e o plano estão em
   `docs/repositorio-apk.md` (variáveis vazias por padrão).
@@ -55,21 +55,21 @@ Clone os dois repos lado a lado e siga
 
 ```sh
 git clone https://github.com/awsxo000/alpinora-linux
-git clone https://github.com/awsxo000/asap
+git clone https://github.com/awsxo000/ibex-installer
 cd alpinora-linux
-make -C ../asap build
-make asap-package && make wallpapers-package && make desktop-package
+make -C ../ibex-installer build
+make installer-package && make wallpapers-package && make desktop-package
 make netiso-iso
 ```
 
-`make netiso-iso`/`installer-iso` exigem o checkout do ASAP
-(`ASAP_SRC`, padrão `../asap`): sem ele, nenhum ISO do instalador é
-gerado. Com ele, conferem antes se o tarball do ASAP corresponde ao
-checkout (`scripts/check-asap-fresh.sh`) e a higiene/contrato de
+`make netiso-iso`/`installer-iso` exigem o checkout do Ibex Fix
+(`IBEX_INSTALLER_SRC`, padrão `../ibex-installer`): sem ele, nenhum ISO do instalador é
+gerado. Com ele, conferem antes se o tarball do Ibex Fix corresponde ao
+checkout (`scripts/check-installer-fresh.sh`) e a higiene/contrato de
 release (`scripts/check-release-clean.sh`): se o instalador mudou e
 o pacote não foi regenerado, o build para com a instrução em vez de
 gerar ISO com instalador velho. Auditoria isolada da distro, sem
-gerar ISO, é `make check-release` (sem `ASAP_SRC`, avisa e confere
+gerar ISO, é `make check-release` (sem `IBEX_INSTALLER_SRC`, avisa e confere
 só a distro).
 
 Laboratório da netiso contínua (mídia antiga 3.23 de propósito,

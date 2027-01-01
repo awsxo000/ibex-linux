@@ -6,8 +6,8 @@ um monte de arquivo. A ferramenta é
 `scripts/manifesto-evidencias.py` (só biblioteca padrão do Python);
 os testes locais são `scripts/test-manifesto-evidencias.py`.
 
-Por que a ferramenta mora em `scripts/` da distro e não no ASAP: o
-ZIP de troca mistura fontes da distro, fontes do ASAP, capturas e
+Por que a ferramenta mora em `scripts/` da distro e não no Ibex Fix: o
+ZIP de troca mistura fontes da distro, fontes do Ibex Fix, capturas e
 relatórios. Ela é da entrega, não do instalador — e não toca backend
 nem frontend.
 
@@ -80,8 +80,8 @@ entra no ZIP e na seção mecânica como qualquer arquivo):
 ```json
 {
   "titulo": "Fontes v8 + capturas do clean paginado",
-  "artefato": "fontes distro+ASAP e capturas 1024x768",
-  "fontes": "alpine-distro scripts/docs + asap (checkout atual)",
+  "artefato": "fontes distro+Ibex Fix e capturas 1024x768",
+  "fontes": "alpine-distro scripts/docs + ibex-installer (checkout atual)",
   "relatorio_final": "relatorio.md",
   "substituido": "ZIP de fontes v7 (anúncio anterior não vale)",
   "evidencias": [

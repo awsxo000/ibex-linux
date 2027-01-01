@@ -10,14 +10,14 @@
 #   packages/kde-plasma.txt; ao mudar lá, este perfil herda.
 # - O que boota é só o ambiente do instalador: quem decide isso é o
 #   /etc/apk/world do genapkovl-installer.sh (sway + firefox-esr +
-#   asap + NetworkManager), NÃO a lista apks. Plasma/SDDM/Dolphin
+#   ibex-installer + NetworkManager), NÃO a lista apks. Plasma/SDDM/Dolphin
 #   estão na ISO, mas fora do world: não são instalados no boot.
 # - Acrescentamos em apks apenas: (a) o ambiente do instalador,
-#   (b) os extras que os módulos do ASAP instalam no sistema de
-#   destino (conferidos nos manifestos modules/*.toml do ASAP em
+#   (b) os extras que os módulos do Ibex Fix instalam no sistema de
+#   destino (conferidos nos manifestos modules/*.toml do Ibex Fix em
 #   22/12/2026 — se um módulo ganhar pacote novo, adicione aqui e
-#   em packages/installer.txt), e (c) o pacote "asap", que vem do
-#   repositório local (make asap-package), não dos repos oficiais.
+#   em packages/installer.txt), e (c) o pacote "ibex-installer", que vem do
+#   repositório local (make installer-package), não dos repos oficiais.
 #   O mesmo vale para ibex-wallpapers (wallpapers/identidade
 #   do Ibex Linux, herdado da lista do KDE): make wallpapers-package.
 #
@@ -46,7 +46,7 @@ profile_installer() {
 	kernel_cmdline="quiet loglevel=3 rootflags=size=80%"
 
 	apks="$apks
-		asap
+		ibex-installer
 		alpine-base openrc busybox-openrc linux-lts linux-firmware mkinitfs
 		grub grub-bios sfdisk
 		sway seatd seatd-openrc xkeyboard-config

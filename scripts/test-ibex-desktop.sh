@@ -218,7 +218,7 @@ assert_contains "pin do Discover em /usr/bin" "$apkbuild" \
 assert_contains "autostart do pin" "$apkbuild" \
 	'"$pkgdir/etc/xdg/autostart/ibex-pin-discover.desktop"'
 # Cópias do pacote = fonte única em modules/nix-home-manager/sistema/.
-SISTEMA="$DISTRO/../asap-main/modules/nix-home-manager/sistema"
+SISTEMA="$DISTRO/../ibex-installer-main/modules/nix-home-manager/sistema"
 for pair in \
 	"ibex-nix.sh etc/profile.d/ibex-nix.sh" \
 	"ibex-nix-plasma-env.sh etc/xdg/plasma-workspace/env/ibex-nix.sh" \
@@ -248,7 +248,7 @@ assert_contains "Info Center AMD/Intel no depends" "$apkbuild" \
 # no /etc real de quem roda o teste.
 WALL=$DISTRO/packages-src/ibex-wallpapers
 wall_apk=$(cat "$WALL/APKBUILD")
-assert_contains "wallpapers pkgrel 8 (Plymouth comum)" "$wall_apk" "pkgrel=8"
+assert_contains "wallpapers pkgrel 9 (Plymouth comum)" "$wall_apk" "pkgrel=9"
 assert_contains "wallpapers depende da pilha Plymouth" "$wall_apk" \
 	"plymouth plymouth-themes plymouth-drm plymouth-openrc-plugin"
 assert_contains "wallpapers declara post-install" "$wall_apk" \
@@ -275,15 +275,15 @@ plymouth_root() { # raiz desktop(kde|gnome): instala como o apk faria
 	printf 'GRUB_CMDLINE_LINUX_DEFAULT="quiet loglevel=3"\n' > "$1/grub"
 	printf '#rc_verbose=no\n#rc_interactive="YES"\n' > "$1/rc.conf"
 	printf 'Welcome to Alpine!\n' > "$1/motd"
-	printf 'legado\n' > "$1/asap-nix-profile.sh"
-	printf 'legado\n' > "$1/asap-nix-plasma.sh"
+	printf 'legado\n' > "$1/ibex-nix-profile.sh"
+	printf 'legado\n' > "$1/ibex-nix-plasma.sh"
 	IBEX_PLYMOUTH_CONF="$1/plymouth/plymouthd.conf" \
 		IBEX_GRUB_DEFAULT="$1/grub" IBEX_RC_CONF="$1/rc.conf" \
 		sh "$WALL/ibex-wallpapers.post-install"
 	if [ "$2" = kde ]; then
 		IBEX_ISSUE_FILE="$1/issue" IBEX_MOTD_FILE="$1/motd" \
-			IBEX_LEGACY_PROFILE_ENV="$1/asap-nix-profile.sh" \
-			IBEX_LEGACY_PLASMA_ENV="$1/asap-nix-plasma.sh" \
+			IBEX_LEGACY_PROFILE_ENV="$1/ibex-nix-profile.sh" \
+			IBEX_LEGACY_PLASMA_ENV="$1/ibex-nix-plasma.sh" \
 			sh "$PKG/ibex-desktop.post-install"
 	fi
 }
@@ -304,10 +304,10 @@ done
 out=$(cat "$TMP/kde/issue" "$TMP/kde/motd")
 assert_contains "kde: banner tty Ibex" "$out" "Ibex Linux"
 assert_contains "kde: motd padrao vira Ibex" "$out" "Welcome to Ibex Linux!"
-[ ! -e "$TMP/kde/asap-nix-profile.sh" ] \
-	&& [ ! -e "$TMP/kde/asap-nix-plasma.sh" ] \
-	&& ok "kde: post-install remove env legado asap-nix.sh" \
-	|| not_ok "env legado asap-nix.sh ficou"
+[ ! -e "$TMP/kde/ibex-nix-profile.sh" ] \
+	&& [ ! -e "$TMP/kde/ibex-nix-plasma.sh" ] \
+	&& ok "kde: post-install remove env legado ibex-nix.sh" \
+	|| not_ok "env legado ibex-nix.sh ficou"
 
 # Idempotente e respeita tema/splash/rc_interactive já
 # escolhidos — na raiz GNOME, só com o pacote comum.
@@ -335,8 +335,8 @@ assert_contains "gnome: spinner padrao antigo migra p/ ibex" \
 # motd do usuário preservado (post-install KDE).
 printf 'motd do usuario\n' > "$TMP/kde/motd"
 IBEX_ISSUE_FILE="$TMP/kde/issue" IBEX_MOTD_FILE="$TMP/kde/motd" \
-	IBEX_LEGACY_PROFILE_ENV="$TMP/kde/asap-nix-profile.sh" \
-	IBEX_LEGACY_PLASMA_ENV="$TMP/kde/asap-nix-plasma.sh" \
+	IBEX_LEGACY_PROFILE_ENV="$TMP/kde/ibex-nix-profile.sh" \
+	IBEX_LEGACY_PLASMA_ENV="$TMP/kde/ibex-nix-plasma.sh" \
 	sh "$PKG/ibex-desktop.post-install"
 assert_contains "kde: motd do usuario preservado" \
 	"$(cat "$TMP/kde/motd")" "motd do usuario"
@@ -370,6 +370,15 @@ PY
 done
 
 
+# /etc/zoneinfo de fábrica (Steam via Nix/bwrap, 01/01/2027):
+# o pacote comum garante o link e o tzdata nos dois desktops.
+if grep -q 'ln -s /usr/share/zoneinfo' "$WALL/APKBUILD" && grep -q 'tzdata' "$WALL/APKBUILD"; then
+	ok "zoneinfo garantido pelo ibex-wallpapers (link + tzdata)"
+else
+	not_ok "zoneinfo ausente no ibex-wallpapers"
+fi
+
 echo
 echo "$pass passaram, $fail falharam"
 [ "$fail" -eq 0 ]
+

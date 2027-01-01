@@ -1,5 +1,5 @@
 #!/bin/sh
-# Publica o repositório local repo/ (asap, ibex-wallpapers,
+# Publica o repositório local repo/ (ibex-installer, ibex-wallpapers,
 # ibex-desktop, índice assinado) num host HTTPS escolhido pelo
 # Wilson. NÃO há host/URL ainda (25/12/2026): sem as variáveis
 # abaixo este script só explica o que falta — não inventa destino.
@@ -35,7 +35,7 @@ esac
 	echo "ERRO: IBEX_REPO_KEY_FILE='$IBEX_REPO_KEY_FILE' não existe." >&2; exit 1; }
 [ -f "repo/$ARCH/APKINDEX.tar.gz" ] || {
 	echo "ERRO: repo/$ARCH/APKINDEX.tar.gz ausente; gere os pacotes antes" >&2
-	echo "(make asap-package / wallpapers-package / desktop-package)." >&2
+	echo "(make installer-package / wallpapers-package / desktop-package)." >&2
 	exit 1; }
 command -v rsync >/dev/null 2>&1 || {
 	echo "ERRO: rsync não encontrado neste ambiente." >&2; exit 1; }

@@ -158,7 +158,7 @@ package() {
 	# dois só apontavam para um catálogo que a loja não lê.
 	# Env da sessão + Discover fixado na barra também são de
 	# fábrica, SEM depender do Nix: fonte única em
-	# modules/nix-home-manager/sistema/ do asap-main (cópias
+	# modules/nix-home-manager/sistema/ do ibex-installer-main (cópias
 	# aqui para o abuild; helper/instalador embutem as
 	# mesmas). O ibex-nix.sh aponta para diretórios que só
 	# existem se o Nix for ativado — inofensivo sem ele, e a

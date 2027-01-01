@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # Manifesto de evidências + fechamento de ZIP de entrega (Ibex/Manus).
 #
-# Por que mora em scripts/ da DISTRO e não no ASAP: o ZIP de troca
-# mistura fontes da distro, fontes do ASAP, capturas e relatórios;
+# Por que mora em scripts/ da DISTRO e não no Ibex Fix: o ZIP de troca
+# mistura fontes da distro, fontes do Ibex Fix, capturas e relatórios;
 # a ferramenta é da entrega, não do instalador. Não toca backend
 # nem frontend.
 #

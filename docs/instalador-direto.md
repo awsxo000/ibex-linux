@@ -17,7 +17,7 @@ A ISO boota direto no **instalador**, sem desktop live:
 
 1. **Instalador gráfico bonito, estilo Agama (openSUSE) / Anaconda
    (Fedora)** — pedido explícito do Wilson em 22/12/2026. A base é o
-   próprio ASAP, cuja interface já nasceu inspirada no Agama: backend
+   próprio Ibex Fix, cuja interface já nasceu inspirada no Agama: backend
    Rust + SPA local, exibida em modo quiosque num compositor Wayland
    mínimo (cage/weston) com navegador, sem carregar o KDE. Só pacotes
    do instalador no `world` do apkovl. Meta: bootar e instalar com
@@ -30,7 +30,7 @@ A ISO boota direto no **instalador**, sem desktop live:
    curada, configurações do overlay aplicadas no destino (usuário,
    ABNT2, pt_BR, fuso, serviços OpenRC, SDDM), bootloader e fstab.
 4. **Módulos aplicados durante a instalação** — pedido explícito do
-   Wilson: o sistema já nasce com todos os módulos do ASAP
+   Wilson: o sistema já nasce com todos os módulos do Ibex Fix
    configurados (KDE/OpenRC, áudio, Bluetooth, rede, energia/swap,
    fontes, Nix + Home Manager, Flatpak + Discover, OpenGL), sem o
    usuário precisar executar o assistente depois. O instalador mostra
@@ -56,14 +56,14 @@ A ISO boota direto no **instalador**, sem desktop live:
 
 1. Novo perfil `installer` (mkimg + genapkovl mínimo) reaproveitando a
    lista de pacotes do perfil `kde`.
-2. Instalador gráfico baseado no ASAP (telas: boas-vindas/idioma/
+2. Instalador gráfico baseado no Ibex Fix (telas: boas-vindas/idioma/
    teclado, rede, disco, usuário, resumo com os módulos, progresso,
    conclusão; confirmação explícita antes de apagar o disco). Backend
    ganha operações fixas de particionamento/instalação no destino,
    reaproveitando os executores dos módulos apontados para o root
    instalado (chroot/`--root`).
 3. Testar em VM com 2 GB de RAM: boot → instalar → reboot → KDE.
-4. Empacotar o ASAP como .apk próprio: ele é o instalador na ISO e
+4. Empacotar o Ibex Fix como .apk próprio: ele é o instalador na ISO e
    continua no sistema instalado como verificador/reparador.
 5. Build passa a ser feito também na máquina do Wilson (Alpine
    instalado): baixar o fonte (poucos MB), `make iso`, testar local.
@@ -75,32 +75,32 @@ Implementado nesta rodada:
 - Perfil `installer`: `profiles/mkimg.installer.sh` (herda `kde` →
   `custom`; KDE/módulos na ISO como repositório offline, fora do
   `world` do boot) + `profiles/genapkovl-installer.sh` (world mínimo:
-  cage + seatd + Firefox ESR em quiosque + ASAP como root via OpenRC +
+  cage + seatd + Firefox ESR em quiosque + Ibex Fix como root via OpenRC +
   NetworkManager; usuário `installer` sem senha só para a sessão
   gráfica; teclado ABNT2; resgate root sem senha em Ctrl+Alt+F2, sem
   sshd). `packages/installer.txt` espelha world + extras offline.
-- Pacote `asap` em `packages-src/asap/APKBUILD` (binário musl +
-  `/usr/libexec/asap-helper` + módulos + frontend, a partir de tarball
-  local gerado por `make asap-package ASAP_SRC=...`). Compilar o Rust
+- Pacote `ibex-installer` em `packages-src/ibex-installer/APKBUILD` (binário musl +
+  `/usr/libexec/ibex-fix-helper` + módulos + frontend, a partir de tarball
+  local gerado por `make installer-package IBEX_INSTALLER_SRC=...`). Compilar o Rust
   dentro do abuild ficou para depois.
-- Modo instalador no ASAP (`--installer`/`ASAP_INSTALLER=1`): API fixa
+- Modo instalador no Ibex Fix (`--installer`/`IBEX_INSTALLER_INSTALLER=1`): API fixa
   e validada (status/discos/instalar), telas do protótipo v2 na casca
   real, particionamento GPT (ESP+ext4, `bios_grub` em BIOS), base +
-  KDE curado + `asap` via `apk --root /mnt` do repositório local,
+  KDE curado + `ibex-installer` via `apk --root /mnt` do repositório local,
   usuário/senha (stdin do `chpasswd`, nunca em log/argv), fstab por
   UUID, GRUB EFI (com caminho removível) ou BIOS, SDDM sem autologin.
 - Módulos no destino: rede, áudio, Bluetooth, fontes, KDE/OpenRC e
   energia/swap aplicados direto em `/mnt`; Nix + Home Manager,
   Flatpak/Discover e OpenGL têm dependências instaladas e conclusão
-  automática agendada no primeiro boot (serviço `asap-firstboot`,
-  log em `/var/log/asap-firstboot.log`, tenta de novo a cada boot até
+  automática agendada no primeiro boot (serviço `ibex-firstboot`,
+  log em `/var/log/ibex-firstboot.log`, tenta de novo a cada boot até
   concluir) — não foram validados em chroot/boot real.
 - RAM: world do instalador ~970 MiB instalados; alvo realista
   **2 GB** (1 GB não fecha com Firefox+Mesa+firmware Wi-Fi).
 
 Validado neste ambiente: `sh -n` nos scripts novos/alterados,
 apkovl gerado e listado (world com 51 pacotes, sem
-plasma-desktop/sddm/dolphin/kwin; com cage/firefox-esr/asap/seatd/
+plasma-desktop/sddm/dolphin/kwin; com cage/firefox-esr/ibex-installer/seatd/
 networkmanager/sfdisk), `cargo test` 90/90, clippy `-D warnings`
 limpo, `cargo fmt --check` limpo, `node --check` no frontend e smoke
 test do servidor em modo instalador (health/status/discos, pedido
@@ -108,9 +108,9 @@ inválido → 400 sem job, fora do modo → 409, porta liberada ao sair).
 
 **Não validado:** geração da ISO instaladora, boot em VM (cage/seatd/
 Firefox, ordem de serviços, VT), instalação completa em disco
-virtual, assinatura do `.apk` do ASAP com a chave do build e os
+virtual, assinatura do `.apk` do Ibex Fix com a chave do build e os
 módulos Nix/Flatpak/OpenGL no primeiro boot. Próximo passo: Wilson
-rodar `make asap-package` + `make installer-iso` no Alpine dele e
+rodar `make installer-package` + `make installer-iso` no Alpine dele e
 testar em VM com 2 GB (disco virtual descartável).
 
 ## Estado em 22/12/2026 (compilado e testado em VM neste ambiente)
@@ -119,13 +119,13 @@ Wilson pediu para compilar/testar aqui em vez de no Alpine dele. Feito,
 com evidências em `hidden_files/vm-installer/` do goal e logs de build
 em `hidden_files/build-*.log`:
 
-- ASAP recompilado (musl, 2,6 MB), `cargo test` 90/90, clippy/fmt
-  limpos; pacote `asap-0.1.0-r0.apk` gerado e publicado no repo local
+- Ibex Fix recompilado (musl, 2,6 MB), `cargo test` 90/90, clippy/fmt
+  limpos; pacote `ibex-installer-0.1.0-r0.apk` gerado e publicado no repo local
   assinado (`repo/x86_64/`). Correções de build: `build-local-repo.sh`
   achata `repo/packages-src/<arch>` para `repo/<arch>` e reassina o
   índice (aceita filtro de pacote e `ABUILD="abuild -F"` no chroot);
   `build-iso.sh` reescreve `repositories`/chaves do `apkroot` em cache
-  (senão o repo local ficava fora e o `asap` "não existia");
+  (senão o repo local ficava fora e o `ibex-installer` "não existia");
   `mkimg.custom.sh` remove `network-extras` (conflito `vlan` x
   `ifupdown-ng` do OpenRC atual).
 - ISO instaladora gerada: `out/ibex-installer-v3.25-x86_64.iso`
@@ -133,7 +133,7 @@ em `hidden_files/build-*.log`:
   `a173222844eed104fd60b615920f31a330eff0e0215719ecac1c898f36efc2be`.
 - Boot em QEMU (TCG, sem KVM, guest com **2 GB** de RAM, disco qcow2
   esparso de 40 GiB): world do instalador instala na RAM, OpenRC sobe
-  NetworkManager/ASAP/seatd e a interface gráfica (cage + Firefox em
+  NetworkManager/Ibex Fix/seatd e a interface gráfica (cage + Firefox em
   quiosque) abre na tela Boas-vindas. Correções de quiosque:
   `/var/log/installer-kiosk.log` criado com dono `installer`,
   `/home/installer` criado com dono certo e telemetria/sync do Firefox
@@ -141,22 +141,22 @@ em `hidden_files/build-*.log`:
 - Instalação real via API do instalador (9 módulos, usuário de teste,
   `confirm_erase`): particionamento, base+KDE offline, configuração,
   GRUB e os 9 módulos concluíram. Bugs reais encontrados e corrigidos
-  no ASAP: (1) `setup-keymap` no chroot rodava `apk add` e caía em
+  no Ibex Fix: (1) `setup-keymap` no chroot rodava `apk add` e caía em
   prompt interativo infinito — substituído por cópia direta do
   `.bmap.gz` (`kbd-bkeymaps` na base e nos apks da ISO, serviço
   `loadkmap` habilitado); (2) verificação final seguia links absolutos
-  do destino na raiz do instalador e reprovava SDDM/`asap-firstboot`
+  do destino na raiz do instalador e reprovava SDDM/`ibex-firstboot`
   bons — `Target::exists` passou a usar `symlink_metadata`;
-  (3) `asap-firstboot` agora espera o DNS (até ~2 min) antes de
+  (3) `ibex-firstboot` agora espera o DNS (até ~2 min) antes de
   concluir Nix/Flatpak/OpenGL.
 - Reboot do disco instalado (sem ISO, 2 GB): GRUB → kernel → OpenRC
   com hostname configurado, NetworkManager, Bluetooth, CUPS, elogind,
-  polkit, SDDM e `asap-firstboot` iniciados; login do usuário no
+  polkit, SDDM e `ibex-firstboot` iniciados; login do usuário no
   console e via SDDM funcionou e a sessão **KDE Plasma Wayland**
   subiu (`kwin_wayland`, `plasmashell`, `startplasma-wayland` em
   execução). O greeter/desktop não apareceram no screendump do QEMU
   (scanout virtio-gpu sem virgl); a evidência é por log/processos.
-- Primeiro boot: `asap-firstboot` rodou e falhou por DNS transitório
+- Primeiro boot: `ibex-firstboot` rodou e falhou por DNS transitório
   (rede ainda subindo), registrando nova tentativa no próximo boot —
   comportamento previsto; a espera de DNS acima corrige a causa.
   Nix/Flatpak/OpenGL concluídos de fato ainda não validados (dependem
@@ -170,10 +170,10 @@ desktop (limite do screendump/virtio-gpu neste ambiente).
 ## Rebuild final e reteste completo (22/12/2026, aprovado por Wilson)
 
 - Rebuild da ISO instaladora com as correções da verificação final
-  (`symlink_metadata`) e da espera de DNS do `asap-firstboot`:
+  (`symlink_metadata`) e da espera de DNS do `ibex-firstboot`:
   `out/ibex-installer-v3.25-x86_64.iso`, 3.151.036.416 bytes,
   SHA256 `eb7ae489054a4e7d8c5702f18fd1418f26a4214d183ac141e420a5a0ac3e23c1`.
-  O `.apk` do ASAP dentro da ISO é idêntico ao do repo local
+  O `.apk` do Ibex Fix dentro da ISO é idêntico ao do repo local
   (SHA256 `6171c9582d92938f6660a614004f95bd40d5f554ed0c288d5a3cfa1e0b4ae88b`).
 - Boot em QEMU TCG (sem KVM), guest com **2 GB de RAM**, 2 vCPUs,
   UEFI/OVMF, disco virtio descartável novo de 40 GiB: instalador
@@ -187,7 +187,7 @@ desktop (limite do screendump/virtio-gpu neste ambiente).
   KDE/OpenRC, energia/swap. Agendados: Nix/Home Manager,
   Flatpak/Discover, OpenGL. Evidência em
   `hidden_files/vm-installer2/results/` (`job.json`, `job-log.txt`).
-- Reboot sem a ISO: GRUB EFI ("ASAP") → OpenRC (hostname, dbus,
+- Reboot sem a ISO: GRUB EFI ("Ibex Fix") → OpenRC (hostname, dbus,
   elogind, NetworkManager com DHCP, Bluetooth, CUPS, avahi, polkit,
   openrc-settingsd) → SDDM. Greeter Breeze fotografado
   (`hidden_files/vm-installer2/sddm2.png`), login do usuário de teste
@@ -195,7 +195,7 @@ desktop (limite do screendump/virtio-gpu neste ambiente).
   `kwin_wayland`, `plasmashell` em execução; screenshot do desktop
   preto pelo scanout virtio-gpu sem virgl — prova por processos).
   RAM do guest no desktop: 363 MiB usados de 1.964 MiB.
-- Primeiro boot: `asap-firstboot` esperou o DNS por 2 min, tentou
+- Primeiro boot: `ibex-firstboot` esperou o DNS por 2 min, tentou
   mesmo assim e falhou no download do instalador do Nix
   (`Could not resolve host: nixos.org`), registrando nova tentativa
   no próximo boot. Causa: o guest QEMU user-net não resolve DNS
@@ -213,7 +213,7 @@ desktop (limite do screendump/virtio-gpu neste ambiente).
 
 Pedido de Wilson após instalar com sucesso: opção de a pessoa fazer o
 particionamento dela, swap sem requisito alto e interface sem falar em
-"módulos" ao usuário. Implementado no ASAP (backend + frontend):
+"módulos" ao usuário. Implementado no Ibex Fix (backend + frontend):
 
 - Tela Disco com modo **Automático** (atual, apaga o disco) ou
   **Manual**: partições reais (tamanho, filesystem, rótulo), uso por
@@ -252,7 +252,7 @@ da ISO e teste em VM/hardware.
 
 ## Rodada de refinamento do instalador (22/12/2026)
 
-Implementado no ASAP (backend + frontend), ainda **sem prova em VM ou
+Implementado no Ibex Fix (backend + frontend), ainda **sem prova em VM ou
 hardware** nesta rodada — validação foi `cargo test` no chroot Alpine
 (127/127), `node --check`, paridade i18n PT/EN das strings
 `installer.*` (259/259, sem "módulo/module" nos textos) e navegação do
@@ -311,7 +311,7 @@ da ISO (repo offline), espelhados em `packages/installer.txt`,
 `profiles/genapkovl-installer.sh` e `profiles/mkimg.installer.sh` —
 mesmo caminho do `cryptsetup`. Não entraram em `packages/base.txt`:
 o destino só recebe as ferramentas do FS efetivamente usado
-(instaladas pelo ASAP do repo local, com erro claro se faltarem).
+(instaladas pelo Ibex Fix do repo local, com erro claro se faltarem).
 O initramfs do destino ganha a feature mkinitfs do FS da raiz (e do
 `/home`, se diferente); o fstab grava o FS real com
 `defaults,noatime` e passno 0 fora do ext4.

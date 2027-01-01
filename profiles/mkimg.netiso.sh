@@ -6,7 +6,7 @@
 # Diferença essencial para o perfil "installer" (offline): aqui NÃO
 # chamamos profile_kde — a lista "apks" NÃO acumula o repositório
 # offline do sistema. Só entra na ISO o ambiente de boot do
-# instalador (sway + Firefox + ASAP + NetworkManager + firmwares de
+# instalador (sway + Firefox + Ibex Fix + NetworkManager + firmwares de
 # rede + ferramentas de disco/boot), que é também o world do
 # genapkovl-netiso.sh. O sistema de destino vem dos repositórios
 # oficiais v3.25 (main+community) na hora da instalação; por isso a
@@ -41,10 +41,10 @@ profile_netiso() {
 
 	# Só o ambiente de boot do instalador + ferramentas. Espelho
 	# documentado em packages/netiso.txt; o subconjunto instalado
-	# no boot é o world do genapkovl-netiso.sh. "asap" vem do
-	# repositório local (make asap-package).
+	# no boot é o world do genapkovl-netiso.sh. "ibex-installer" vem do
+	# repositório local (make installer-package).
 	apks="$apks
-		asap
+		ibex-installer
 		alpine-base openrc busybox-openrc linux-lts linux-firmware-none
 		mkinitfs alpine-keys ca-certificates curl
 		grub grub-bios grub-efi efibootmgr syslinux sfdisk

@@ -18,7 +18,7 @@ a instalação.
   Juntar: `sh juntar-iso-netiso.sh`.
 - A pasta da v7.1 foi para a lixeira do Drive (restaurável).
 - Apkovl conferido por dentro: API do instalador só em 127.0.0.1,
-  sem proxy de teste; repo local embutido com `asap-0.1.0-r9.apk`
+  sem proxy de teste; repo local embutido com `ibex-installer-0.1.0-r9.apk`
   (correção GNOME), wallpapers, meta desktop e os 8 pacotes do
   Cinnamon vendorizados do edge/testing.
 
@@ -63,7 +63,7 @@ a instalação.
 - Wi-Fi, som, Bluetooth e ABNT2 em hardware real (notebook auxiliar).
 - Boot com raiz Btrfs e F2FS/BIOS (pendência da matriz FS).
 - A ISO final difere das ISOs de teste só pela remoção do proxy/API
-  de teste e pelo pacote asap r9; ela mesma não foi bootada após o
+  de teste e pelo pacote ibex-installer r9; ela mesma não foi bootada após o
   rebuild final — o primeiro boot dela é o teste do Wilson.
 
 ## Como testar

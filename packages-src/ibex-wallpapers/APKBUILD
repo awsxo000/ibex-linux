@@ -1,5 +1,5 @@
 # Wallpapers do Ibex Linux (aprovados por Wilson em 22/12/2026),
-# derivados do símbolo do ASAP: pico alpino facetado em verde-azulado,
+# derivados do símbolo do Ibex Fix: pico alpino facetado em verde-azulado,
 # neve branca, faceta verde-limão e base ardósia. Substitui o
 # plasma-workspace-wallpapers do Alpine (294 MiB, 38 wallpapers) por
 # ~1,7 MB.
@@ -27,7 +27,7 @@
 # Arte: Projeto Ibex Linux, CC-BY-SA-4.0.
 pkgname=ibex-wallpapers
 pkgver=0.2.0
-pkgrel=8
+pkgrel=9
 pkgdesc="Ibex Linux: wallpapers e identidade (logos bode/IX, fastfetch, Plymouth)"
 url="https://ibex-linux.pages.dev/"
 arch="noarch"
@@ -40,7 +40,7 @@ license="CC-BY-SA-4.0"
 # (post-install) moram aqui — no GNOME faltavam os dois quando só
 # o meta-pacote KDE os trazia. plymouth-themes é dono do tema
 # spinner, cujas imagens o tema ibex reaproveita por link.
-depends="qt6-qtimageformats
+depends="qt6-qtimageformats tzdata
 	plymouth plymouth-themes plymouth-drm plymouth-openrc-plugin"
 install="$pkgname.post-install"
 # O breeze-wallpapers (install_if do breeze, KDE 6.8) dono de
@@ -147,6 +147,13 @@ package() {
 	logo=/usr/share/ibex/marca/ibex-logo-principal.png
 	SDDM
 	chmod 0644 "$pkgdir/usr/share/sddm/themes/breeze/theme.conf.user"
+	# /etc/zoneinfo garantido de fábrica (Wilson, 01/01/2027):
+	# apps em sandbox (Steam via Nix/bwrap) procuram os fusos
+	# nesse caminho; o Alpine guarda em /usr/share/zoneinfo
+	# (tzdata, dependência acima). Sem o link, a Steam nem
+	# abria: "bwrap: Can't find source path /etc/zoneinfo".
+	mkdir -p "$pkgdir/etc"
+	ln -s /usr/share/zoneinfo "$pkgdir/etc/zoneinfo"
 }
 sha512sums="
 2b61228674161a5ec1bbc7f9230b0c7eea5ea9dc5e27893795c6439b472865bf335c5ed63e2e92d640f609192ca994c1eb11768a59b2695556b2ba8e660c02a3  ibex-wallpapers-0.2.0.tar.gz

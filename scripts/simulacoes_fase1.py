@@ -122,8 +122,8 @@ WRAPPERS = {
  "mata-backend": ("mkfs.ext4", '#!/bin/sh\necho "FALHA INJETADA: matando backend $PPID" >&2\nkill -9 $PPID\nexec /sbin/mkfs.ext4 "$@"\n'),
  # Sonda de ambiente (v4): falha no sfdisk imprimindo só a PRESENÇA da
  # variável no processo do backend (filho herda o env do serviço).
- "nix-env-probe": ("sfdisk", '#!/bin/sh\ncase "$*" in *--wipe*) if [ -n "$ASAP_NIX_INSTALLER_SHA256" ]; then echo "NIX_ENV_PRESENTE=sim" >&2; else echo "NIX_ENV_PRESENTE=nao" >&2; fi; exit 1;; esac\nexec /sbin/sfdisk "$@"\n'),
- "nix-env-fixture": ("sfdisk", '#!/bin/sh\ncase "$*" in *--wipe*) if [ -n "$ASAP_NIX_INSTALLER_SHA256" ]; then echo "NIX_ENV_PRESENTE=sim" >&2; else echo "NIX_ENV_PRESENTE=nao" >&2; fi; exit 1;; esac\nexec /sbin/sfdisk "$@"\n'),
+ "nix-env-probe": ("sfdisk", '#!/bin/sh\ncase "$*" in *--wipe*) if [ -n "$IBEX_NIX_INSTALLER_SHA256" ]; then echo "NIX_ENV_PRESENTE=sim" >&2; else echo "NIX_ENV_PRESENTE=nao" >&2; fi; exit 1;; esac\nexec /sbin/sfdisk "$@"\n'),
+ "nix-env-fixture": ("sfdisk", '#!/bin/sh\ncase "$*" in *--wipe*) if [ -n "$IBEX_NIX_INSTALLER_SHA256" ]; then echo "NIX_ENV_PRESENTE=sim" >&2; else echo "NIX_ENV_PRESENTE=nao" >&2; fi; exit 1;; esac\nexec /sbin/sfdisk "$@"\n'),
 }
 def make_fault_iso(iso, work, fault):
     out = os.path.join(work, f"ibex-TESTE-{fault}.iso")
@@ -136,8 +136,8 @@ def make_fault_iso(iso, work, fault):
         t.extractall(os.path.join(tmp, "root"), filter="tar")
     root = os.path.join(tmp, "root")
     svc = os.path.join(root, "etc/init.d/ibex-installer")
-    s = open(svc).read().replace("ASAP_HOST=127.0.0.1", "ASAP_HOST=0.0.0.0") \
-        .replace("ASAP_PORT=auto", f"ASAP_PORT={S.GUEST_PORT}") \
+    s = open(svc).read().replace("IBEX_INSTALLER_HOST=127.0.0.1", "IBEX_INSTALLER_HOST=0.0.0.0") \
+        .replace("IBEX_INSTALLER_PORT=auto", f"IBEX_INSTALLER_PORT={S.GUEST_PORT}") \
         .replace("--host 127.0.0.1 --port auto", f"--host 0.0.0.0 --port {S.GUEST_PORT}") \
         .replace("export LANG=", "export PATH=/usr/local/bin:$PATH\n\texport LANG=")
     assert "0.0.0.0" in s and "/usr/local/bin" in s
@@ -156,14 +156,14 @@ def make_fault_iso(iso, work, fault):
         # continua vazio em config.env (Nix bloqueado na mídia oficial).
         p = os.path.join(root, "etc/conf.d/ibex-installer")
         os.makedirs(os.path.dirname(p), exist_ok=True)
-        open(p, "w").write("export ASAP_NIX_INSTALLER_SHA256=" + "0" * 64 + "\n")
+        open(p, "w").write("export IBEX_NIX_INSTALLER_SHA256=" + "0" * 64 + "\n")
         os.chmod(p, 0o644)
     if fault == "sem-pacote-desktop":
         repo = os.path.join(root, "usr/share/ibex/netiso-repo")
         removed = []
         for dp, _, fns in os.walk(repo):
             for fn in fns:
-                if fn.startswith(("ibex-desktop-", "asap-", "ibex-wallpapers-")):
+                if fn.startswith(("ibex-desktop-", "ibex-installer-", "ibex-wallpapers-")):
                     os.remove(os.path.join(dp, fn)); removed.append(fn)
         assert removed, "pacotes próprios não achados no repo embutido"
     with tarfile.open(os.path.join(tmp, "novo.tar.gz"), "w:gz") as t:
@@ -512,7 +512,7 @@ def scenario(name, iso, work, port):
             ctx.ev["probes"] = probes
             assert probes["oficial-hash-vazio"]["env_ausente"], probes
             assert probes["fixture-conf-d"]["env_presente"], probes
-            result, detail = "OK", ("hash vazio: ASAP_NIX_INSTALLER_SHA256 ausente no backend "
+            result, detail = "OK", ("hash vazio: IBEX_NIX_INSTALLER_SHA256 ausente no backend "
                 "(Nix bloqueado, esperado); fixture /etc/conf.d/ibex-installer: "
                 "OpenRC exportou ao backend (presença no log do job, valor não exposto)")
         else:
@@ -561,6 +561,8 @@ def main():
         f"| {n} | {r} | {s/60:.1f} min | {d} |" for n, r, d, s in rows) + "\n"
     open(os.path.join(work, "tabela.md"), "w").write(table)
     print("\n" + table + f"\nEvidências em {work}")
+    if any(r != "OK" for _, r, _, _ in rows):
+        sys.exit(1)
 
 if __name__ == "__main__":
     main()

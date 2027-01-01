@@ -42,7 +42,7 @@ plasma-pa, SDDM + breeze, fontes Noto.
 - Terminais: **Konsole fica** e entra o **Kitty** (0.48.2-r2).
 - Aplicado em packages/kde-plasma.txt, profiles/mkimg.kde.sh (o perfil
   installer herda), genapkovl-kde.sh, meta-pacote e na lista de pacotes
-  do destino no backend do ASAP. Os demais aplicativos ficam para
+  do destino no backend do Ibex Fix. Os demais aplicativos ficam para
   depois, como Wilson pediu.
 
 ## Aplicativos padrão (decisão de Wilson, 22/12/2026)
@@ -51,11 +51,11 @@ plasma-pa, SDDM + breeze, fontes Noto.
   3.25) como captura de tela padrão, em todas as listas consistentes
   (packages/kde-plasma.txt, profiles/mkimg.kde.sh — o installer herda
   os apks —, world do genapkovl-kde.sh, meta-pacote
-  ibex-desktop r1 e lista do destino no `plan.rs` do ASAP,
+  ibex-desktop r1 e lista do destino no `plan.rs` do Ibex Fix,
   incluindo `flameshot-lang` no lugar de `spectacle-lang`).
   PrintScreen abre `flameshot gui` (ação Capture do
   org.flameshot.Flameshot.desktop): padrão no `/etc/skel` do perfil
-  live (`kglobalshortcutsrc`) e reaplicado pelo módulo KDE do ASAP no
+  live (`kglobalshortcutsrc`) e reaplicado pelo módulo KDE do Ibex Fix no
   sistema instalado, removendo a seção do Spectacle dos atalhos do
   usuário. No Wayland a captura passa pelo portal
   org.freedesktop.portal.Screenshot (xdg-desktop-portal-kde já na
@@ -75,7 +75,7 @@ plasma-pa, SDDM + breeze, fontes Noto.
   Flatpak/Flathub do usuário.
 - **OBS Studio via Nix pré-instalado**: `pkgs.obs-studio` declarado no
   mesmo fragmento do Home Manager do Discover
-  (asap-flatpak-discover.nix; fragmento antigo é migrado), baixado no
+  (ibex-flatpak-discover.nix; fragmento antigo é migrado), baixado no
   primeiro boot junto com Nix/Flatpak/OpenGL como gravador de tela
   padrão. Captura no Plasma Wayland pela fonte Screen Capture
   (PipeWire) via portal.
@@ -107,7 +107,7 @@ empacotar: `plasma-workspace-wallpapers` (294 MiB instalados,
 309.099.121 bytes no índice do Alpine 3.25) saiu de todas as listas
 (packages/kde-plasma.txt, profiles/mkimg.kde.sh — o installer herda —,
 world do genapkovl-kde.sh, meta-pacote ibex-desktop r2 e lista
-do destino no `plan.rs` do ASAP) e entrou o pacote nosso
+do destino no `plan.rs` do Ibex Fix) e entrou o pacote nosso
 `ibex-wallpapers` 0.2.0 (~1,7 MB instalados): Pico Aurora
 (padrão, via link wallpapers/Next), Noite Alpina, Névoa Clara e
 Facetas, e fundo do SDDM. Sem temas globais próprios: Wilson corrigiu

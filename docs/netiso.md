@@ -1,7 +1,7 @@
 # Netiso — instalador que baixa o sistema
 
 Segundo artefato ao lado da ISO offline (`installer`): uma ISO
-mínima que boota só o instalador (cage + Firefox + ASAP +
+mínima que boota só o instalador (cage + Firefox + Ibex Fix +
 NetworkManager) e **baixa o sistema durante a instalação**, com
 escolha de ambiente no instalador: **KDE Plasma** (padrão) ou
 **GNOME**. (O Cinnamon foi abandonado em 24/12/2026: fora do
@@ -16,32 +16,32 @@ Embute (perfil `netiso`, `profiles/mkimg.netiso.sh` +
 `profiles/genapkovl-netiso.sh`, lista em `packages/netiso.txt`):
 
 - ambiente de boot do instalador: kernel `linux-lts`, cage,
-  Firefox ESR, ASAP, NetworkManager + wpa_supplicant, firmwares de
+  Firefox ESR, Ibex Fix, NetworkManager + wpa_supplicant, firmwares de
   Wi-Fi essenciais (intel/brcm/ath10k/11k/12k/rtw88/rtw89/mediatek/
   qca/rtlwifi/realtek), Mesa, ferramentas de disco/boot
   (parted/sgdisk/cryptsetup/fsprogs/grub/efibootmgr) e
   `alpine-keys`/`ca-certificates` para verificar o download;
 - repositório local pequeno no apkovl
   (`/usr/share/ibex/netiso-repo`, ~11 MiB): pacotes próprios
-  `asap`, `ibex-wallpapers` e o meta
+  `ibex-installer`, `ibex-wallpapers` e o meta
   `ibex-desktop`;
 - chaves públicas em `/etc/apk/keys` (builder) e o marcador `/etc/ibex-netiso`
   (`netiso=1`, `local_repo=...`, `media_series=...`,
-  `validated_series=...`, `channel_url=...`); o serviço do ASAP
-  sobe com `ASAP_NETISO=1`.
+  `validated_series=...`, `channel_url=...`); o serviço do Ibex Fix
+  sobe com `IBEX_INSTALLER_NETISO=1`.
 
 Baixa na instalação, dos repositórios oficiais **main+community
 da série estável validada resolvida no preflight** (netiso
 contínua, `docs/netiso-continua.md` — hoje v3.25 embutida, canal
 controlado do Ibex quando hospedado; nunca `latest-stable`):
 todo o sistema de destino do ambiente escolhido
-(base + KDE/GNOME + módulos do ASAP). Estimativas do estudo:
+(base + KDE/GNOME + módulos do Ibex Fix). Estimativas do estudo:
 KDE ~1,83 GiB, GNOME ~1,54 GiB de download de pacotes apk. Desde
 24/12/2026 (decisão do Wilson após o OBS faltar na grade do
 primeiro login no notebook real), Nix + Home Manager, Flatpak e
 OpenGL também baixam e concluem **durante a instalação** — a
 netiso já exige rede antes de apagar o disco — para o sistema
-nascer completo no primeiro login; o `asap-firstboot` ficou só
+nascer completo no primeiro login; o `ibex-firstboot` ficou só
 como fallback se um módulo falhar no meio. A instalação demora
 mais (o download que era escondido no primeiro boot passa para a
 tela de instalação, com progresso no log). O sistema instalado
@@ -71,11 +71,11 @@ offline por ora.
 ## Como buildar
 
 Pré-requisitos: os mesmos da ISO offline (ambiente Alpine com
-`abuild` configurado, ASAP compilado ao lado).
+`abuild` configurado, Ibex Fix compilado ao lado).
 
 ```sh
-make -C ../asap build
-make asap-package          # asap no repo local
+make -C ../ibex-installer build
+make installer-package          # ibex-installer no repo local
 make wallpapers-package    # wallpapers no repo local
 make desktop-package       # meta desktop no repo local
 make netiso-iso            # PROFILE=netiso sh scripts/build-iso.sh
@@ -100,4 +100,4 @@ não muda em nada.
    conectar na seção Rede + tentar de novo libera sem perder o
    resto da configuração.
 4. Ao fim: login no ambiente escolhido (SDDM/GDM), rede,
-   som e os módulos do ASAP como na ISO offline.
+   som e os módulos do Ibex Fix como na ISO offline.

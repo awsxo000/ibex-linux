@@ -11,7 +11,7 @@ oficiais do Alpine v3.25; pacotes próprios chegam pela netiso).
 Os três pacotes nossos, hoje só no `repo/` local de build e no
 repo embutido da netiso:
 
-- `asap` (instalador/assistente)
+- `ibex-installer` (instalador/assistente)
 - `ibex-wallpapers`
 - `ibex-desktop` (meta-pacote KDE — publicar versão nova dele é o
   canal de atualização do conjunto de pacotes via `apk upgrade`)

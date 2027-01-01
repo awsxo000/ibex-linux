@@ -6,8 +6,8 @@ dirige o instalador pela API local e confere o resultado.
 
 A API do instalador escuta só em 127.0.0.1 no guest. Para alcançá-la
 do host sem agente de shell no guest, o harness gera uma ISO DE TESTE
-a partir da ISO oficial: só o apkovl muda (ASAP_HOST=0.0.0.0,
-ASAP_PORT fixo), e a porta só é exposta via hostfwd do slirp em
+a partir da ISO oficial: só o apkovl muda (IBEX_INSTALLER_HOST=0.0.0.0,
+IBEX_INSTALLER_PORT fixo), e a porta só é exposta via hostfwd do slirp em
 127.0.0.1 do host. A ISO oficial nunca é alterada nem distribuída
 nessa forma.
 
@@ -50,11 +50,11 @@ def make_test_iso(iso, work):
     with tarfile.open(os.path.join(tmp, "a.tar.gz")) as t:
         t.extractall(os.path.join(tmp, "root"), filter="tar")
     svc = os.path.join(tmp, "root/etc/init.d/ibex-installer")
-    s = open(svc).read().replace("ASAP_HOST=127.0.0.1", "ASAP_HOST=0.0.0.0") \
-                        .replace("ASAP_PORT=auto", f"ASAP_PORT={GUEST_PORT}") \
+    s = open(svc).read().replace("IBEX_INSTALLER_HOST=127.0.0.1", "IBEX_INSTALLER_HOST=0.0.0.0") \
+                        .replace("IBEX_INSTALLER_PORT=auto", f"IBEX_INSTALLER_PORT={GUEST_PORT}") \
                         .replace("--host 127.0.0.1 --port auto",
                                  f"--host 0.0.0.0 --port {GUEST_PORT}")
-    assert "0.0.0.0" in s, "ASAP_HOST não encontrado no apkovl"
+    assert "0.0.0.0" in s, "IBEX_INSTALLER_HOST não encontrado no apkovl"
     open(svc, "w").write(s)
     with tarfile.open(os.path.join(tmp, "novo.tar.gz"), "w:gz") as t:
         def root_owned(info):
@@ -488,6 +488,8 @@ def main():
         f"| {n} | {r} | {s/60:.1f} min | {d} |" for n, r, d, s in rows) + "\n"
     open(os.path.join(work, "tabela.md"), "w").write(table)
     print("\n" + table + f"\nLogs/screenshots em {work}")
+    if any(r != "OK" for _, r, _, _ in rows):
+        sys.exit(1)
 
 if __name__ == "__main__":
     main()

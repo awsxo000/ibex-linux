@@ -2,14 +2,14 @@
 set -eu
 # Overlay (apkovl) do perfil netiso: boota SÓ o ambiente do
 # instalador — sway (compositor Wayland de quiosque) + firefox-esr
-# exibindo o ASAP em modo instalador. Sem Plasma, sem SDDM, sem
+# exibindo o Ibex Fix em modo instalador. Sem Plasma, sem SDDM, sem
 # live e SEM o repositório offline do sistema: o KDE/GNOME
 # é baixado dos repositórios oficiais durante a instalação (rede
 # obrigatória; o instalador avisa e bloqueia sem ela).
 #
 # Além do ambiente de boot, este overlay embute o repositório local
 # pequeno em /usr/share/ibex/netiso-repo (pacotes próprios:
-# asap, wallpapers, meta desktop) e as chaves públicas em
+# ibex-installer, wallpapers, meta desktop) e as chaves públicas em
 # /etc/apk/keys. Quem monta esse diretório é scripts/build-iso.sh
 # (PROFILE=netiso), que o deixa em ./netiso-repo ao lado deste
 # script (o mkimage roda o genapkovl a partir de aports/scripts) ou
@@ -20,24 +20,24 @@ set -eu
 # mesmo do perfil installer — ver genapkovl-installer.sh.
 #
 # Desenho de privilégios (decisão registrada):
-# - O Ibex Installer (ASAP em modo instalador) roda como ROOT via OpenRC,
+# - O Ibex Installer (Ibex Fix em modo instalador) roda como ROOT via OpenRC,
 #   porque o modo instalador particiona e instala no disco. Ele
 #   escuta só em 127.0.0.1, em porta livre automática (7345-7444),
-#   e grava /run/asap/asap.json com a URL.
+#   e grava /run/ibex-installer/installer.json com a URL.
 # - O navegador e o compositor NÃO rodam como root: o serviço
 #   installer-kiosk roda como o usuário "installer" (sem senha,
 #   conta travada, sem login — só existe para a sessão gráfica),
-#   espera o asap.json e abre o Firefox em quiosque na URL local.
+#   espera o installer.json e abre o Firefox em quiosque na URL local.
 #   Assim, um comprometimento do navegador não é root direto; a
-#   superfície privilegiada é só a API local do ASAP.
+#   superfície privilegiada é só a API local do Ibex Fix.
 # - Seat sem elogind: sway/wlroots usa libseat; o daemon seatd
 #   (grupo "seat") dá acesso a DRM/input ao usuário installer.
 #   Isso evita depender de sessão PAM/elogind num boot sem login.
 #   dbus continua (NetworkManager e Firefox usam); elogind NÃO
 #   sobe no instalador (o NetworkManager só precisa da biblioteca).
 # - Rede: NetworkManager + wpa_supplicant, o mesmo do módulo de
-#   rede do ASAP e do sistema instalado — o instalador configura
-#   Wi-Fi pela própria interface do ASAP falando com o NM.
+#   rede do Ibex Fix e do sistema instalado — o instalador configura
+#   Wi-Fi pela própria interface do Ibex Fix falando com o NM.
 # - Resgate: root sem senha no console (Ctrl+Alt+F2), como no live
 #   oficial do Alpine. Risco físico conhecido e aceito para mídia
 #   de instalação; não há sshd neste perfil.
@@ -65,7 +65,7 @@ ibex_channel_url="${IBEX_CHANNEL_URL:-}"
 # Este bloco é idêntico em scripts/check-release-clean.sh e em
 # profiles/genapkovl-netiso.sh (o genapkovl roda sozinho dentro
 # do aports/scripts, sem poder sourcear a distro) e espelha
-# valid_channel_url() do ASAP (backend/src/installer/series.rs).
+# valid_channel_url() do Ibex Fix (backend/src/installer/series.rs).
 # Mudou aqui, mude nos três. Canal aceito: vazio (sem
 # hospedagem), https://<host>[:porta][/path] ou, só para
 # laboratório, http://127.0.0.1[:porta][/path] e
@@ -153,7 +153,7 @@ valid_ibex_channel_url() {
 
 # Série estável canônica vX.Y (major >= 3, minor <= 99, sem zero
 # à esquerda; nunca latest-stable/edge/patch). Espelha
-# Series::parse do ASAP.
+# Series::parse do Ibex Fix.
 valid_ibex_series() {
 	case "$1" in
 	v[0-9]*.[0-9]*) ;;
@@ -176,7 +176,7 @@ valid_ibex_series() {
 }
 
 # Posição ordenável da série (só chamar após valid_ibex_series):
-# distância = rank(validada) - rank(mídia), como no ASAP.
+# distância = rank(validada) - rank(mídia), como no Ibex Fix.
 ibex_series_rank() {
 	_sr_rest="${1#v}"
 	echo $(( ${_sr_rest%%.*} * 100 + ${_sr_rest#*.} ))
@@ -248,7 +248,7 @@ makefile root:root 0644 "$tmp"/etc/motd <<'EOF'
 EOF
 
 # Teclado ABNT2 no console como padrão inicial (a escolha na
-# interface troca na hora: gráfico via /run/asap/keyboard vigiado
+# interface troca na hora: gráfico via /run/ibex-installer/keyboard vigiado
 # pelo quiosque, console via loadkmap do backend). A variável do
 # serviço loadkmap é KEYMAP (maiúscula) e o mapa vem direto do
 # kbd-bkeymaps — /etc/keymap ninguém cria no live.
@@ -278,7 +278,7 @@ for d in /sys/class/drm/card*/device; do
 done
 EOF
 
-# Rede pelo NetworkManager (Wi-Fi configurado na tela do ASAP)
+# Rede pelo NetworkManager (Wi-Fi configurado na tela do Ibex Fix)
 mkdir -p "$tmp"/etc/network
 makefile root:root 0644 "$tmp"/etc/network/interfaces <<EOF
 auto lo
@@ -337,19 +337,19 @@ start() {
 }
 EOF
 
-# ASAP em modo instalador, como root, só em 127.0.0.1.
-# A porta é automática (7345-7444): NÃO fixe ASAP_PORT aqui; o
-# lançador do quiosque lê a URL de /run/asap/asap.json.
+# Ibex Fix em modo instalador, como root, só em 127.0.0.1.
+# A porta é automática (7345-7444): NÃO fixe IBEX_INSTALLER_PORT aqui; o
+# lançador do quiosque lê a URL de /run/ibex-installer/installer.json.
 makefile root:root 0755 "$tmp"/etc/init.d/ibex-installer <<'EOF'
 #!/sbin/openrc-run
 
-description="Ibex Installer (ASAP em modo instalador (root, 127.0.0.1)"
+description="Ibex Installer (Ibex Fix em modo instalador (root, 127.0.0.1)"
 
 command="/usr/bin/ibex-installer"
 command_args="serve --host 127.0.0.1 --port auto
-	--runtime-dir /run/asap
-	--modules-dir /usr/share/asap/modules
-	--static-dir /usr/share/asap/frontend"
+	--runtime-dir /run/ibex-installer
+	--modules-dir /usr/share/ibex-installer/modules
+	--static-dir /usr/share/ibex-installer/frontend"
 # supervise-daemon reinicia o instalador se ele cair (tela preta
 # sem saída é o pior caso numa mídia de instalação); com ele,
 # command_background não é usado — quem backgrounda é o supervisor.
@@ -367,16 +367,16 @@ depend() {
 }
 
 start_pre() {
-	mkdir -p /run/asap
-	export ASAP_INSTALLER=1
+	mkdir -p /run/ibex-installer
+	export IBEX_INSTALLER_INSTALLER=1
 	# Netiso: o backend expõe isto no status (rede obrigatória,
 	# ambientes disponíveis) e a UI bloqueia sem rede.
-	export ASAP_NETISO=1
-	export ASAP_HOST=127.0.0.1
-	export ASAP_PORT=auto
-	export ASAP_RUNTIME_DIR=/run/asap
-	export ASAP_MODULES_DIR=/usr/share/asap/modules
-	export ASAP_NO_OPEN=1
+	export IBEX_INSTALLER_NETISO=1
+	export IBEX_INSTALLER_HOST=127.0.0.1
+	export IBEX_INSTALLER_PORT=auto
+	export IBEX_INSTALLER_RUNTIME_DIR=/run/ibex-installer
+	export IBEX_INSTALLER_MODULES_DIR=/usr/share/ibex-installer/modules
+	export IBEX_INSTALLER_NO_OPEN=1
 	export LANG=pt_BR.UTF-8
 }
 EOF
@@ -385,7 +385,7 @@ EOF
 # única runtime de "Nix disponível nesta mídia". SEMPRE grava
 # /etc/conf.d/ibex-installer (mesmo nome do serviço OpenRC
 # ibex-installer, que o openrc-run lê e exporta ao backend):
-# IBEX_ENABLE_NIX (0/1) + ASAP_NIX_INSTALLER_SHA256 (vazio ou
+# IBEX_ENABLE_NIX (0/1) + IBEX_NIX_INSTALLER_SHA256 (vazio ou
 # 64 hex auditado). Disponível = IBEX_ENABLE_NIX=1 E hash válido;
 # qualquer outro caso o backend expõe nix_available=false e a
 # interface marca o Nix indisponível nesta mídia (sem prometer
@@ -398,20 +398,20 @@ case "${IBEX_ENABLE_NIX:-0}" in
 	echo "ERRO: IBEX_ENABLE_NIX inválido (esperado 0 ou 1)" >&2
 	exit 1 ;;
 esac
-case "${ASAP_NIX_INSTALLER_SHA256:-}" in
+case "${IBEX_NIX_INSTALLER_SHA256:-}" in
 "") ;;
 *[!0-9a-fA-F]*)
-	echo "ERRO: ASAP_NIX_INSTALLER_SHA256 inválido (esperado 64 hex)" >&2
+	echo "ERRO: IBEX_NIX_INSTALLER_SHA256 inválido (esperado 64 hex)" >&2
 	exit 1 ;;
 *)
-	if [ "${#ASAP_NIX_INSTALLER_SHA256}" -ne 64 ]; then
-		echo "ERRO: ASAP_NIX_INSTALLER_SHA256 inválido (esperado 64 hex)" >&2
+	if [ "${#IBEX_NIX_INSTALLER_SHA256}" -ne 64 ]; then
+		echo "ERRO: IBEX_NIX_INSTALLER_SHA256 inválido (esperado 64 hex)" >&2
 		exit 1
 	fi
 	;;
 esac
-if [ "${IBEX_ENABLE_NIX:-0}" = "1" ] && [ -z "${ASAP_NIX_INSTALLER_SHA256:-}" ]; then
-	echo "ERRO: IBEX_ENABLE_NIX=1 sem ASAP_NIX_INSTALLER_SHA256 (config.env)" >&2
+if [ "${IBEX_ENABLE_NIX:-0}" = "1" ] && [ -z "${IBEX_NIX_INSTALLER_SHA256:-}" ]; then
+	echo "ERRO: IBEX_ENABLE_NIX=1 sem IBEX_NIX_INSTALLER_SHA256 (config.env)" >&2
 	exit 1
 fi
 mkdir -p "$tmp"/etc/conf.d
@@ -421,17 +421,17 @@ makefile root:root 0644 "$tmp"/etc/conf.d/ibex-installer <<EOF
 # Gerenciado pelo Ibex Linux — contrato Nix desta mídia.
 # Disponível somente com IBEX_ENABLE_NIX=1 e hash válido (64 hex).
 export IBEX_ENABLE_NIX=${IBEX_ENABLE_NIX:-0}
-export ASAP_NIX_INSTALLER_SHA256=${ASAP_NIX_INSTALLER_SHA256:-}
+export IBEX_NIX_INSTALLER_SHA256=${IBEX_NIX_INSTALLER_SHA256:-}
 EOF
 
-# Lançador do quiosque: espera o ASAP publicar a URL e abre
+# Lançador do quiosque: espera o Ibex Fix publicar a URL e abre
 # sway + Firefox nela. Roda como o usuário installer.
 makefile root:root 0755 "$tmp"/usr/local/bin/installer-kiosk <<'EOF'
 #!/bin/sh
-# Espera /run/asap/asap.json (contrato do backend: campo "url")
+# Espera /run/ibex-installer/installer.json (contrato do backend: campo "url")
 # e sobe o quiosque: sway (compositor Wayland) + Firefox em tela
 # cheia. Trocar o teclado do instalador NÃO reinicia a sessão: o
-# backend grava a escolha em /run/asap/keyboard (POST
+# backend grava a escolha em /run/ibex-installer/keyboard (POST
 # /api/installer/keyboard) e este lançador aplica o novo layout no
 # compositor vivo via IPC do sway (swaymsg input ... xkb_layout),
 # sem expor TTY/logs e sem tela preta — o cage anterior só lia
@@ -445,7 +445,7 @@ export HOME=/home/installer
 export XDG_RUNTIME_DIR="/run/user/$(id -u)"
 export LANG=pt_BR.UTF-8
 export LANGUAGE=pt_BR:pt:en
-keyboard_file=/run/asap/keyboard
+keyboard_file=/run/ibex-installer/keyboard
 layout=br
 variant=abnt2
 read_keyboard() {
@@ -467,7 +467,7 @@ read_keyboard() {
 	fi
 }
 read_url() {
-	sed -n 's/.*"url": *"\([^"]*\)".*/\1/p' /run/asap/asap.json 2>/dev/null | head -n 1
+	sed -n 's/.*"url": *"\([^"]*\)".*/\1/p' /run/ibex-installer/installer.json 2>/dev/null | head -n 1
 }
 export MOZ_ENABLE_WAYLAND=1
 # Sem GPU utilizável, o Firefox em software ainda funciona.
@@ -504,13 +504,13 @@ while [ "$i" -lt 120 ]; do
 done
 
 if [ -z "$url" ]; then
-	echo "installer-kiosk: Ibex Installer não publicou /run/asap/asap.json" >&2
+	echo "installer-kiosk: Ibex Installer não publicou /run/ibex-installer/installer.json" >&2
 	echo "veja /var/log/ibex-installer.log (Ctrl+Alt+F2)" >&2
 	exit 1
 fi
 
 # URL do quiosque com identidade do instalador desde o primeiro
-# paint (splash Ibex, não ASAP — ver frontend/index.html).
+# paint (splash Ibex, não Ibex Fix — ver frontend/index.html).
 kiosk_url() {
 	case "$1" in
 	*\?*) printf '%s&installer=1' "$1" ;;
@@ -671,7 +671,7 @@ EOF
 mkdir -p "$tmp"/etc/apk
 makefile root:root 0644 "$tmp"/etc/apk/world <<EOF
 alpine-base
-asap
+ibex-installer
 bash
 coreutils
 util-linux
@@ -804,10 +804,10 @@ for key in "$netiso_repo"/keys/*.pub; do
 	cp "$key" "$tmp"/etc/apk/keys/
 done
 # O backend lê este marcador para saber que é netiso e onde está o
-# repositório local embutido (além de ASAP_NETISO=1 no serviço).
+# repositório local embutido (além de IBEX_INSTALLER_NETISO=1 no serviço).
 # Os campos de série/canal foram validados no início deste
 # script (regra sincronizada com check-release-clean.sh e com
-# valid_channel_url do ASAP).
+# valid_channel_url do Ibex Fix).
 makefile root:root 0644 "$tmp"/etc/ibex-netiso <<EOF
 netiso=1
 local_repo=/usr/share/ibex/netiso-repo

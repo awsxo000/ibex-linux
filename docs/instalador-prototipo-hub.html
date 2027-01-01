@@ -7,11 +7,11 @@
 <title>Alpinora · Instalador — protótipo hub</title>
 <!--
   PROTÓTIPO clicável (dados fictícios) — proposta de tela-hub única para o
-  instalador da Alpinora/ASAP, para aprovação visual do Wilson antes de
+  instalador da Alpinora/Ibex Fix, para aprovação visual do Wilson antes de
   qualquer implementação no instalador real.
   Visual reaproveitado do protótipo v7 aprovado (instalador-prototipo-v3.html)
   e do frontend atual (frontend/assets/app.css): cards, ícones outline,
-  paleta verde-petróleo, símbolo do ASAP, tema claro/escuro.
+  paleta verde-petróleo, símbolo do Ibex Fix, tema claro/escuro.
   Seções e campos conferidos nos fontes atuais (frontend/assets/app.js):
   Ambiente (KDE/GNOME), Sistema (hostname/NTP), Idioma e região (idioma do
   sistema, teclado, fuso), Rede, Armazenamento (disco, automático/ao
@@ -279,7 +279,7 @@ select.kbd-select{width:auto;padding:7px 9px;border-radius:9px;font-size:.85rem}
     <img src="data:image/png;base64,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" alt="">
     <div>
       <div class="word">Alpinora</div>
-      <div class="bsub" id="brand-sub">Instalador · ASAP</div>
+      <div class="bsub" id="brand-sub">Instalador · Ibex Fix</div>
     </div>
     <span class="proto-seal" id="proto-seal">PROTÓTIPO · DADOS FICTÍCIOS</span>
   </div>
@@ -333,7 +333,7 @@ let S=freshState();
 /* ================= idiomas do instalador (rodapé) ================= */
 const I18N={
 pt:{
- brandSub:"Instalador · ASAP",proto:"PROTÓTIPO · DADOS FICTÍCIOS",local:"Instalação local",
+ brandSub:"Instalador · Ibex Fix",proto:"PROTÓTIPO · DADOS FICTÍCIOS",local:"Instalação local",
  themeDark:"Usar tema escuro",themeLight:"Usar tema claro",largeText:"Texto grande",
  eyebrow:"Bem-vindo à Alpinora",hubTitle:"Configure tudo numa tela só.",
  hubLead:"Revise cada seção em qualquer ordem: clique num card para ajustar e volte ao resumo. Nada é gravado no disco sem o seu aval — esta edição (netiso) baixa o sistema durante a instalação, então a rede precisa estar conectada.",
@@ -346,7 +346,7 @@ pt:{
  defaultTag:"Padrão",downloadEst:"Download de aprox. {size} durante a instalação",
  desktopLead:"Escolha o ambiente do sistema instalado. Nada é gravado no disco nesta etapa.",
  netisoNote:"Edição netiso: o sistema é baixado da internet durante a instalação. Sem rede, a instalação não começa — conecte-se na seção Rede.",
- modulesNote:"Os módulos do ASAP (áudio, Bluetooth, rede, fontes, Nix, Flatpak…) vêm por padrão e são aplicados durante a instalação.",
+ modulesNote:"Os módulos do Ibex Fix (áudio, Bluetooth, rede, fontes, Nix, Flatpak…) vêm por padrão e são aplicados durante a instalação.",
  hostTitle:"Nome do computador",hostSub:"Como esta máquina se apresenta na rede.",
  hostTransient:"Transitório",hostTransientDesc:"Fornecido pela rede; pode mudar ao reiniciar ou atualizar a rede.",
  hostStatic:"Estático",hostStaticDesc:"Definir manualmente.",hostname:"Nome do computador",
@@ -426,20 +426,20 @@ pt:{
  lossNote:"Possível perda de dados no conteúdo atual do disco escolhido.",
  install:"Instalar agora com possível perda de dados",installDisabled:"Resolva as pendências para instalar",
  confirmTitle:"Instalar a Alpinora em {disk}?",
- confirmText:"O sistema será baixado e instalado com os módulos padrão do ASAP. Há possível perda de dados no conteúdo atual dos dispositivos escolhidos. (Confirmação fictícia do protótipo: nada será gravado.)",
+ confirmText:"O sistema será baixado e instalado com os módulos padrão do Ibex Fix. Há possível perda de dados no conteúdo atual dos dispositivos escolhidos. (Confirmação fictícia do protótipo: nada será gravado.)",
  confirmAck:"Entendo que o conteúdo do disco escolhido será apagado.",
  confirmInstall:"Instalar agora",close:"Fechar",
  issueNetwork:"Rede necessária",issueStorage:"Escolha e confirme o disco",issueAuth:"Defina usuário e senha",
  issueSystem:"Confira nome e NTP",issueCrypto:"Defina a senha de criptografia",
  installing:"Instalando a Alpinora…",installingSub:"Progresso fictício do protótipo — nenhum disco foi tocado.",
  step1:"Particionar e formatar o disco",step2:"Baixar e instalar a base Alpine",step3:"Instalar o ambiente de trabalho",
- step4:"Aplicar os módulos do ASAP",step5:"Configurar usuário, rede e boot",step6:"Finalizar e verificar",
+ step4:"Aplicar os módulos do Ibex Fix",step5:"Configurar usuário, rede e boot",step6:"Finalizar e verificar",
  doneTitle:"Pronto. Reinicie e caia no desktop.",doneSub:"Fim do fluxo fictício. Na implementação real, aqui entraria o botão de reiniciar.",
  restartMock:"Reiniciar (mock)",backReset:"Voltar ao hub e reiniciar o protótipo",
  crumbHub:"Resumo",protoNote:"Protótipo para aprovação visual — nenhuma ação real é executada."
 },
 en:{
- brandSub:"Installer · ASAP",proto:"PROTOTYPE · FICTIONAL DATA",local:"Local installation",
+ brandSub:"Installer · Ibex Fix",proto:"PROTOTYPE · FICTIONAL DATA",local:"Local installation",
  themeDark:"Use dark theme",themeLight:"Use light theme",largeText:"Large text",
  eyebrow:"Welcome to Alpinora",hubTitle:"Set everything up on one screen.",
  hubLead:"Review each section in any order: click a card to adjust it and come back to the summary. Nothing is written to disk without your approval — this netiso edition downloads the system during installation, so the network must be connected.",
@@ -452,7 +452,7 @@ en:{
  defaultTag:"Default",downloadEst:"Approx. {size} download during installation",
  desktopLead:"Choose the installed system's environment. Nothing is written to disk at this step.",
  netisoNote:"Netiso edition: the system is downloaded from the internet during installation. Without a network, installation does not start — connect in the Network section.",
- modulesNote:"ASAP modules (audio, Bluetooth, network, fonts, Nix, Flatpak…) come by default and are applied during installation.",
+ modulesNote:"Ibex Fix modules (audio, Bluetooth, network, fonts, Nix, Flatpak…) come by default and are applied during installation.",
  hostTitle:"Computer name",hostSub:"How this machine presents itself on the network.",
  hostTransient:"Transient",hostTransientDesc:"Provided by the network; may change after reboot or network updates.",
  hostStatic:"Static",hostStaticDesc:"Set manually.",hostname:"Computer name",
@@ -532,20 +532,20 @@ en:{
  lossNote:"Possible data loss in the chosen disk's current content.",
  install:"Install now with possible data loss",installDisabled:"Resolve pending items to install",
  confirmTitle:"Install Alpinora on {disk}?",
- confirmText:"The system will be downloaded and installed with the default ASAP modules. There is possible data loss in the chosen devices' current content. (Fictional prototype confirmation: nothing will be written.)",
+ confirmText:"The system will be downloaded and installed with the default Ibex Fix modules. There is possible data loss in the chosen devices' current content. (Fictional prototype confirmation: nothing will be written.)",
  confirmAck:"I understand the chosen disk's content will be erased.",
  confirmInstall:"Install now",close:"Close",
  issueNetwork:"Network required",issueStorage:"Choose and confirm the disk",issueAuth:"Define user and password",
  issueSystem:"Check name and NTP",issueCrypto:"Set the encryption password",
  installing:"Installing Alpinora…",installingSub:"Fictional prototype progress — no disk was touched.",
  step1:"Partition and format the disk",step2:"Download and install the Alpine base",step3:"Install the desktop environment",
- step4:"Apply the ASAP modules",step5:"Configure user, network and boot",step6:"Finish and verify",
+ step4:"Apply the Ibex Fix modules",step5:"Configure user, network and boot",step6:"Finish and verify",
  doneTitle:"Done. Reboot into the desktop.",doneSub:"End of the fictional flow. In the real implementation, the reboot button would live here.",
  restartMock:"Reboot (mock)",backReset:"Back to hub and reset the prototype",
  crumbHub:"Summary",protoNote:"Prototype for visual approval — no real action is performed."
 },
 es:{
- brandSub:"Instalador · ASAP",proto:"PROTOTIPO · DATOS FICTICIOS",local:"Instalación local",
+ brandSub:"Instalador · Ibex Fix",proto:"PROTOTIPO · DATOS FICTICIOS",local:"Instalación local",
  themeDark:"Usar tema oscuro",themeLight:"Usar tema claro",largeText:"Texto grande",
  eyebrow:"Bienvenido a Alpinora",hubTitle:"Configura todo en una sola pantalla.",
  hubLead:"Revisa cada sección en cualquier orden: haz clic en una tarjeta para ajustarla y vuelve al resumen. Nada se escribe en el disco sin tu aprobación: esta edición (netiso) descarga el sistema durante la instalación, así que la red debe estar conectada.",
@@ -558,7 +558,7 @@ es:{
  defaultTag:"Predeterminado",downloadEst:"Descarga de aprox. {size} durante la instalación",
  desktopLead:"Elige el entorno del sistema instalado. Nada se escribe en el disco en este paso.",
  netisoNote:"Edición netiso: el sistema se descarga de internet durante la instalación. Sin red, la instalación no empieza: conéctate en la sección Red.",
- modulesNote:"Los módulos de ASAP (audio, Bluetooth, red, fuentes, Nix, Flatpak…) vienen por defecto y se aplican durante la instalación.",
+ modulesNote:"Los módulos de Ibex Fix (audio, Bluetooth, red, fuentes, Nix, Flatpak…) vienen por defecto y se aplican durante la instalación.",
  hostTitle:"Nombre del equipo",hostSub:"Cómo se presenta esta máquina en la red.",
  hostTransient:"Transitorio",hostTransientDesc:"Proporcionado por la red; puede cambiar al reiniciar o actualizar la red.",
  hostStatic:"Estático",hostStaticDesc:"Definir manualmente.",hostname:"Nombre del equipo",
@@ -638,14 +638,14 @@ es:{
  lossNote:"Posible pérdida de datos en el contenido actual del disco elegido.",
  install:"Instalar ahora con posible pérdida de datos",installDisabled:"Resuelve los pendientes para instalar",
  confirmTitle:"¿Instalar Alpinora en {disk}?",
- confirmText:"El sistema se descargará e instalará con los módulos predeterminados de ASAP. Hay posible pérdida de datos en el contenido actual de los dispositivos elegidos. (Confirmación ficticia del prototipo: nada se escribirá.)",
+ confirmText:"El sistema se descargará e instalará con los módulos predeterminados de Ibex Fix. Hay posible pérdida de datos en el contenido actual de los dispositivos elegidos. (Confirmación ficticia del prototipo: nada se escribirá.)",
  confirmAck:"Entiendo que el contenido del disco elegido será borrado.",
  confirmInstall:"Instalar ahora",close:"Cerrar",
  issueNetwork:"Red necesaria",issueStorage:"Elige y confirma el disco",issueAuth:"Define usuario y contraseña",
  issueSystem:"Revisa nombre y NTP",issueCrypto:"Define la contraseña de cifrado",
  installing:"Instalando Alpinora…",installingSub:"Progreso ficticio del prototipo: ningún disco fue tocado.",
  step1:"Particionar y formatear el disco",step2:"Descargar e instalar la base Alpine",step3:"Instalar el entorno de escritorio",
- step4:"Aplicar los módulos de ASAP",step5:"Configurar usuario, red y arranque",step6:"Finalizar y verificar",
+ step4:"Aplicar los módulos de Ibex Fix",step5:"Configurar usuario, red y arranque",step6:"Finalizar y verificar",
  doneTitle:"Listo. Reinicia y entra al escritorio.",doneSub:"Fin del flujo ficticio. En la implementación real, aquí iría el botón de reiniciar.",
  restartMock:"Reiniciar (mock)",backReset:"Volver al hub y reiniciar el prototipo",
  crumbHub:"Resumen",protoNote:"Prototipo para aprobación visual: no se ejecuta ninguna acción real."
@@ -757,7 +757,7 @@ function renderHub(){
   return '<div class="hub-head"><div><p class="eyebrow">'+esc(t("eyebrow"))+"</p>"
     +'<h1>'+esc(t("hubTitle"))+'</h1><p class="lead">'+esc(t("hubLead"))+"</p></div>"
     +'<div class="techs"><span>Alpine Linux</span><span>KDE / GNOME</span><span>OpenRC</span>'
-    +"<span>ASAP</span><span>Nix + Home Manager</span><span>Flatpak</span></div></div>"
+    +"<span>Ibex Fix</span><span>Nix + Home Manager</span><span>Flatpak</span></div></div>"
     +banner
     +'<div class="hub"><div class="cards">'+cards+"</div>"
     +'<aside class="summary" aria-label="'+esc(t("summary"))+'"><h2>'+icon("i-modules")+esc(t("summary"))+"</h2>"

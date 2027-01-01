@@ -13,11 +13,11 @@ janela de validade vencida.
 ## Resolução de série (uma vez, travada)
 
 No preflight, antes de qualquer passo destrutivo, o instalador
-(`backend/src/installer/series.rs` do ASAP) resolve a série nesta
+(`backend/src/installer/series.rs` do Ibex Fix) resolve a série nesta
 ordem:
 
 1. **Canal controlado do Ibex** — `channel_url` no marcador
-   `/etc/ibex-netiso` da mídia (ou `ASAP_IBEX_CHANNEL_URL` no
+   `/etc/ibex-netiso` da mídia (ou `IBEX_CHANNEL_URL` no
    ambiente do serviço): documento `chave=valor` por HTTPS
    (exceção só de laboratório: `http://127.0.0.1[:porta][/path]`
    ou `http://localhost[:porta][/path]`, loopback estrito —
@@ -108,7 +108,7 @@ o canal do Ibex publicar `nix_channel` diferente do pin auditado
 da mídia e o Nix estiver ativado, o preflight recusa pedindo
 mídia nova (ou desligar o Nix): instalar canal velho violaria a
 regra. O **contrato de hash** do instalador do Nix não muda:
-`IBEX_ENABLE_NIX=1` + `ASAP_NIX_INSTALLER_SHA256` válido no
+`IBEX_ENABLE_NIX=1` + `IBEX_NIX_INSTALLER_SHA256` válido no
 `config.env`, falha fechada, nenhum hash inventado. Flatpak/
 Flathub segue opt-in validado contra a base atual.
 
@@ -140,7 +140,7 @@ A série não é mais cravada como única verdade:
 https ou loopback estrito ou vazio, pin fora da série oficial) e
 o marcador gravado pelo `genapkovl-netiso.sh` — que aplica a
 mesma regra de canal/série, sincronizada com o
-`valid_channel_url` do ASAP — antes de qualquer ISO. O
+`valid_channel_url` do Ibex Fix — antes de qualquer ISO. O
 `build-iso.sh` aceita `APORTS_DIR`/`OUTDIR`/`WORKDIR` pelo
 ambiente e grava um stamp (branch + repos) no workdir:
 reaproveitar cache de outra série, ou cache legado sem stamp,
@@ -157,7 +157,7 @@ encapsula todo o ambiente, sem tocar nos defaults oficiais e
 **sem hospedagem pública**:
 
 ```sh
-make netiso-lab-323 ASAP_SRC=/caminho/do/asap
+make netiso-lab-323 IBEX_INSTALLER_SRC=/caminho/do/ibex-installer
 # patch da série avançou? reconfirme e ajuste a variável:
 make netiso-lab-323 NETISO_LAB323_ALPINE_VERSION=3.23.<patch>
 ```
@@ -174,7 +174,7 @@ de buildar**; a coerência exigida é de série), `ALPINE_BRANCH=v3.23`,
 `IBEX_ISO_TAG=lab323` e `out-lab323/` + `work-lab323/` +
 `aports-lab323/` separados dos oficiais. Pré-requisitos iguais
 aos da netiso oficial (pacotes próprios em `repo/` via
-`make asap-package` etc. — atenção: eles foram compilados
+`make installer-package` etc. — atenção: eles foram compilados
 contra a série oficial; se o bootstrap 3.23 recusar algum por
 biblioteca, recompilar contra 3.23 faz parte da prova, não é
 atalho escondido).

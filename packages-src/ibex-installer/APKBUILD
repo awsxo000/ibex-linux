@@ -1,0 +1,54 @@
+# Ibex Fix (Alpine Setup Assistant Program) como pacote .apk da distro.
+# Na ISO installer ele é o instalador; no sistema instalado, o
+# assistente/verificador dos módulos.
+#
+# O código do Ibex Fix NÃO vive neste repositório (decisão de
+# 22/12/2026): o fonte é um tarball local, ibex-installer-src.tar.gz, gerado
+# por "make installer-package IBEX_INSTALLER_SRC=/caminho/do/checkout-do-ibex-installer",
+# que empacota o binário musl já compilado (bin/ibex-installer do checkout,
+# via "make build" no Ibex Fix), os manifestos modules/, o frontend e
+# o install-helper.sh. Compilar o Rust dentro do abuild fica para
+# depois (exigiria cargo/rust no ambiente de build e vendoring de
+# crates); por ora o .apk é o veículo de distribuição, e a
+# compilação continua no fluxo do próprio Ibex Fix.
+#
+# Ao atualizar a versão: ajuste pkgver/pkgrel aqui, rode
+# "make installer-package" de novo (ele regenera o tarball e os
+# checksums com "abuild checksum") e depois "make installer-iso".
+pkgname=ibex-installer
+pkgver=0.1.0
+pkgrel=51
+pkgdesc="Ibex Fix (assistente) + Ibex Installer do Ibex Linux (base Alpine)"
+url="https://ibex-linux.pages.dev/"
+arch="x86_64"
+license="MIT"
+# Binário musl estático; bash é para o install-helper.sh e para os
+# comandos dos módulos no sistema instalado.
+depends="bash"
+options="!check"
+source="ibex-installer-src.tar.gz"
+builddir="$srcdir/ibex-installer-src"
+
+package() {
+	install -Dm755 bin/ibex-installer "$pkgdir"/usr/bin/ibex-installer
+	# Ibex Fix: o mesmo binário, nome do assistente/verificador.
+	ln -s ibex-installer "$pkgdir"/usr/bin/ibex-fix
+	# Helper root-owned esperado pelo modo assistente (Polkit):
+	# symlink para o mesmo binário root-owned, sem cópia duplicada
+	# (~2 MB a menos e impossível divergir do /usr/bin/ibex-installer).
+	install -d "$pkgdir"/usr/libexec
+	ln -s ../bin/ibex-installer "$pkgdir"/usr/libexec/ibex-fix-helper
+	install -Dm755 install-helper.sh \
+		"$pkgdir"/usr/lib/ibex-installer/install-helper.sh
+	mkdir -p "$pkgdir"/usr/share/ibex-installer
+	cp -R modules frontend "$pkgdir"/usr/share/ibex-installer/
+	install -Dm644 LICENSE \
+		"$pkgdir"/usr/share/licenses/ibex-installer/LICENSE
+}
+
+# Preenchido por "abuild checksum" (make installer-package). Não edite
+# à mão: se o tarball mudar e isto não, o abuild recusa o build —
+# que é exatamente a proteção que queremos.
+sha512sums="
+7995ed99f6cb14ce275d1c7ac214569c8ba294efefa8c70fe57fccc5a8462b7a5e0e9ba11a7d92e58b83497458149a79b3d09814d6ce252e2e89ad6708bbdc54  ibex-installer-src.tar.gz
+"

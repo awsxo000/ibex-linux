@@ -33,7 +33,7 @@ APK="apk --keys-dir $KEYS_DIR"
 export APK
 
 # Sem argumentos compila todos; com argumentos, só os pacotes
-# nomeados (ex.: sh scripts/build-local-repo.sh asap).
+# nomeados (ex.: sh scripts/build-local-repo.sh ibex-installer).
 for dir in packages-src/*/; do
 	[ -f "$dir/APKBUILD" ] || continue
 	if [ $# -gt 0 ]; then
@@ -44,7 +44,7 @@ for dir in packages-src/*/; do
 	fi
 	echo "==> Compilando $dir"
 	# -d (sem checar/instalar dependências): nenhum pacote daqui tem
-	# makedepends (asap é binário pronto, wallpapers é tarball,
+	# makedepends (ibex-installer é binário pronto, wallpapers é tarball,
 	# ibex-desktop é meta-pacote). O -r antigo instalava os depends
 	# de RUNTIME no host de build e quebrava no meta-pacote (KDE
 	# inteiro; conflito mesa/pulseaudio no host, erro real em

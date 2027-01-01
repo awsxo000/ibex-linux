@@ -2,19 +2,19 @@
 
 Pedido de Wilson: o que a Alpinora faz hoje, o que faz bem, o que precisa
 melhorar — aplicando só melhorias seguras, sem nada drástico e sem quebrar
-muitos pacotes. Base: código do instalador/ASAP, listas curadas, docs e
+muitos pacotes. Base: código do instalador/Ibex Fix, listas curadas, docs e
 testes existentes (cargo 112/112 após esta rodada).
 
 ## O que ela faz hoje
 
 ISO instaladora direta (sem live KDE) que boota em ~2 GB de RAM num quiosque
-Wayland mínimo (cage/seatd/Firefox) com o instalador baseado no ASAP
+Wayland mínimo (cage/seatd/Firefox) com o instalador baseado no Ibex Fix
 (Rust + interface web local, PT/EN, tema claro/escuro). Instala Alpine
 3.25.1 + KDE Plasma 6.8 curado pacote a pacote, com particionamento
 automático ou manual, swap adaptativo (sem swap / pequeno / hibernação),
-usuário com opção de acesso root, e os 9 módulos do ASAP aplicados na
+usuário com opção de acesso root, e os 9 módulos do Ibex Fix aplicados na
 instalação — Nix, Flatpak e OpenGL concluem automaticamente no primeiro
-boot (`asap-firstboot`). Temas padrão do KDE, ABNT2, pt_BR,
+boot (`ibex-firstboot`). Temas padrão do KDE, ABNT2, pt_BR,
 America/Sao_Paulo, NetworkManager, PipeWire, Bluetooth, fontes completas,
 btop e Kitty.
 
@@ -47,7 +47,7 @@ btop e Kitty.
 2. **Foco de teclado visível** no instalador/assistente: `:focus-visible`
    ganhou contorno sólido além do anel — limitação de acessibilidade
    observada no teste em VM.
-3. **Primeiro boot mais resiliente**: `asap-firstboot` tenta de novo no
+3. **Primeiro boot mais resiliente**: `ibex-firstboot` tenta de novo no
    mesmo boot após 120 s (rede/DNS que estabiliza depois do login) e o log
    tem teto de ~5 MiB para tentativas repetidas sem rede não encherem o
    disco.

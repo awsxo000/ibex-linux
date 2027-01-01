@@ -8,9 +8,9 @@ encontrados, entrega no Google Drive em partes + fontes.
 
 - **Nome:** `alpinora-installer-v7-20261223-x86_64.iso`
 - **Tamanho/SHA256:** ver seção Entrega (atualizado ao fim da rodada).
-- Base Alpine 3.25.1, perfil `installer` (sem live KDE; boota no ASAP
+- Base Alpine 3.25.1, perfil `installer` (sem live KDE; boota no Ibex Fix
   instalador em cage+Firefox, KDE instalado direto no disco a partir do
-  repositório offline da ISO). ASAP `0.1.0-r3`, wallpapers `0.2.0-r3`.
+  repositório offline da ISO). Ibex Fix `0.1.0-r3`, wallpapers `0.2.0-r3`.
 
 ## Implementado (v7, por seção)
 
@@ -46,7 +46,7 @@ encontrados, entrega no Google Drive em partes + fontes.
 - **Proposta:** `POST /api/installer/proposal` com config parcial **sem
   senhas** (só flags `*_set`): ações, layout final, espaço, `data_loss`,
   resumos por seção e issues com severidade (error/warning/info).
-- Módulos do ASAP por padrão aplicados durante a instalação; Nix/Flatpak/
+- Módulos do Ibex Fix por padrão aplicados durante a instalação; Nix/Flatpak/
   OpenGL concluem no primeiro boot se faltar rede (já provado na VM do
   Wilson em 22/12/2026).
 
@@ -83,8 +83,8 @@ encontrados, entrega no Google Drive em partes + fontes.
   teclados/484 fusos no ambiente de build), network sem NM
   (`available:false`), proposal com pendências.
 - ISO conferida por dentro (xorriso): world com
-  cryptsetup/networkmanager-cli/xkeyboard-config/chrony/asap e
-  `/apks` com asap r3 + cryptsetup.
+  cryptsetup/networkmanager-cli/xkeyboard-config/chrony/ibex-installer e
+  `/apks` com ibex-installer r3 + cryptsetup.
 
 ## Teste em QEMU (TCG, sem KVM, 2 GB, UEFI, discos descartáveis)
 
@@ -104,7 +104,7 @@ reboot SDDM, instalação LUKS + boot com senha).
 - Google Drive, pasta **Alpinora instalador v7 2026-12-23**: 7 partes de
   450 MiB (última menor) + `juntar-iso-v7.sh`/`.bat` + `SHA256SUMS-partes.txt`.
   MD5 de cada parte conferido contra o Drive.
-- Fontes: `alpine-distro-fonte.tar.gz` e `asap-instalador-fonte.tar.gz`
+- Fontes: `alpine-distro-fonte.tar.gz` e `ibex-installer-instalador-fonte.tar.gz`
   (hashes ao fim da rodada).
 
 ## Checklist para testar (Wilson)
@@ -138,7 +138,7 @@ fontes repacotadas e o fim do teste LUKS, interrompido em `install-base`).
   da proposta) — job `succeeded`, **17/17 etapas**. Reboot sem ISO:
   GRUB EFI → sistema instalado, screenshot com wallpaper Pico Aurora
   (SDDM subindo; login/desktop não capturados nesta rodada).
-- **Fontes repacotadas:** `asap-instalador-fonte.tar.gz` 20.367.462 bytes
+- **Fontes repacotadas:** `ibex-installer-instalador-fonte.tar.gz` 20.367.462 bytes
   SHA256 `fc503f56858250b7ce4b6347c6bbf1c5f6135951942d951422db2b4188fc3957`;
   `alpine-distro-fonte.tar.gz` 2.880.819 bytes SHA256
   `6600cf5fbb39f086f120a28a191be60ac018057842aed11b7b21d607199438a1`.

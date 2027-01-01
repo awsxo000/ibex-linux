@@ -11,8 +11,8 @@
 #    main+community durante a instalação. Rede obrigatória.
 #
 # 3) REPO LOCAL EMBUTIDO (apkovl, /usr/share/ibex/netiso-repo):
-#    asap + ibex-wallpapers + ibex-desktop (de
-#    repo/, via make asap-package/wallpapers-package/
+#    ibex-installer + ibex-wallpapers + ibex-desktop (de
+#    repo/, via make installer-package/wallpapers-package/
 #    desktop-package).
 
 # Firmware de GPU AMD (amdgpu) + rede cabeada Realtek (rtl_nic)
@@ -26,7 +26,7 @@
 #
 # --- 1) World do boot do instalador ---
 alpine-base
-asap
+ibex-installer
 bash
 coreutils
 util-linux

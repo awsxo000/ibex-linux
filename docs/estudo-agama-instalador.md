@@ -84,7 +84,7 @@ confirmação → progresso → conclusão/reboot.
 - **Software**: seleção deliberadamente simples — poucos **padrões**
   (patterns) curados com busca; pacotes individuais só depois de
   instalar. No Tumbleweed, nem todos os padrões do repo aparecem.
-  Adaptação: base KDE curada + módulos ASAP por benefício.
+  Adaptação: base KDE curada + módulos Ibex Fix por benefício.
 - **Armazenamento — proposta, não particionador**: filosofia oficial
   é não oferecer particionador clássico; o usuário descreve em alto
   nível e o Agama calcula. Começa simples: escolher disco e como
@@ -192,7 +192,7 @@ Mesmo com equipe profissional e YaST herdado, armazenamento e
 usabilidade precisaram de muita iteração — escopo inicial estreito,
 casos comuns bem resolvidos, impacto cristalino.
 
-## 2. Auditoria do instalador atual do ASAP
+## 2. Auditoria do instalador atual do Ibex Fix
 
 Wizard linear de 7 etapas na casca do assistente
 (`frontend/assets/app.js`, `INSTALLER_STEPS`): Boas-vindas → Rede →
@@ -230,7 +230,7 @@ Divergências concretas, priorizadas:
 12. **Acessibilidade incompleta**: texto grande parcial/só-ícone, sem
     radiogroup/checkbox semânticos, H1 sem foco visível.
 13. **i18n vazando**: EN com erros/motivos/etapas em pt-BR.
-14. **Docs do contrato defasadas** (`docs/API.md` do ASAP).
+14. **Docs do contrato defasadas** (`docs/API.md` do Ibex Fix).
 
 Preservar: revalidação destrutiva em camadas, texto exato do que
 formata/apaga/mantém, editor manual com pendências/desfazer,
@@ -258,12 +258,12 @@ fixo, escuta só em 127.0.0.1.
     leitor de tela, claro/escuro tokenizado.
 12. **Exportar a configuração** em JSON p/ repetir/depurar/automatizar.
 
-### Adaptar (Alpine/KDE/OpenRC/ASAP)
+### Adaptar (Alpine/KDE/OpenRC/Ibex Fix)
 
 1. Sem seleção de produto: boas-vindas curta (idioma/teclado/rede).
-2. Software = módulos ASAP por benefício, base KDE curada; nada de
+2. Software = módulos Ibex Fix por benefício, base KDE curada; nada de
    pacotes apk individuais nem patterns zypper.
-3. Backend único leve no ASAP/Rust, API interna tipada; sem HTTP
+3. Backend único leve no Ibex Fix/Rust, API interna tipada; sem HTTP
    público, D-Bus ou Ruby/YaST. Rede só com caso real e seguro.
 4. Serviços OpenRC reais, verificáveis após reboot; nada de assumir
    systemd/NetworkManager/Cockpit.
@@ -272,10 +272,10 @@ fixo, escuta só em 127.0.0.1.
    LVM/RAID/Btrfs avançado só com boot/recuperação completos.
 6. Autenticação desktop: usuário principal administrativo, root
    bloqueado ou opcional, consequências claras.
-7. Identidade KDE/ASAP (Breeze claro/escuro), não PatternFly visual.
+7. Identidade KDE/Ibex Fix (Breeze claro/escuro), não PatternFly visual.
 8. Rede com estado claro: live × instalado, dependência dos módulos
    online e o que conclui no primeiro boot.
-9. Progresso por etapas humanas do ASAP, log acessível sem poluir.
+9. Progresso por etapas humanas do Ibex Fix, log acessível sem poluir.
 
 ### Não copiar
 
@@ -339,7 +339,7 @@ cada uma entregável e testável em VM:
 - Radiogroup/checkbox semânticos, foco visível, texto grande de
   verdade, alto contraste, erros/etapas traduzidos PT/EN, Orca na
   mídia se couber no orçamento de RAM da ISO instaladora.
-- Atualizar `docs/API.md`/`ARQUITETURA.md` do ASAP no mesmo passo.
+- Atualizar `docs/API.md`/`ARQUITETURA.md` do Ibex Fix no mesmo passo.
 
 **Etapa 6 — Automação (depois, se Wilson quiser)**
 - Perfil JSON de instalação (exportar/importar), CLI de diagnóstico;
@@ -363,11 +363,11 @@ não provado.
 >
 > **Atualização (23/12/2026):** Wilson rejeitou a **aparência** da
 > v1 do protótipo ("muito feio mesmo" — visual genérico estilo
-> PatternFly); ícones, cores e organização do instalador/ASAP
+> PatternFly); ícones, cores e organização do instalador/Ibex Fix
 > anterior estavam melhores. O fluxo/lógica do Agama não foi o
 > problema. Protótipo refeito no mesmo arquivo (**v2**): fluxo
 > Agama (overview, issues, botão que nomeia risco) com o visual
-> do ASAP anterior — paleta verde-petróleo `#0f7b6c`, sidebar com
+> do Ibex Fix anterior — paleta verde-petróleo `#0f7b6c`, sidebar com
 > símbolo, topbar com chip de estado, hero, cartões/tiles e
 > ícones de traço do frontend real, tema claro/escuro, PT/EN.
 > Validado com `node --check` e renderização em DOM simulado.

@@ -36,7 +36,7 @@ de ambiente). Nenhum código de DE nem ISO nova nesta rodada.
 - Risco: testing é ramo móvel — uma atualização futura pode passar a
   exigir biblioteca mais nova que a do 3.25 e quebrar a resolução.
   Mitigação: **vendorizar** esses 8 `.apk` no repositório local da ISO
-  (como já fazemos com `asap`/wallpapers), congelando as versões
+  (como já fazemos com `ibex-installer`/wallpapers), congelando as versões
   testadas. O sistema instalado não precisa apontar para edge/testing;
   só receberia atualizações do Cinnamon quando nós republicarmos.
   Alternativa é empacotar o Cinnamon nós mesmos (8+ receitas, musl) —

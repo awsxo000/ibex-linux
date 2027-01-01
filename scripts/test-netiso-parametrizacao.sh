@@ -5,7 +5,7 @@
 # check-release-clean e no genapkovl-netiso, stamp do workdir e
 # tag no build-iso, e o alvo make netiso-lab-323 em dry-run.
 # NÃO gera ISO: os casos de build-iso param de propósito no
-# portão do ASAP_SRC (inexistente) depois do stamp, antes de
+# portão do IBEX_INSTALLER_SRC (inexistente) depois do stamp, antes de
 # ferramentas/clone/mkimage.
 #
 # Uso: sh scripts/test-netiso-parametrizacao.sh
@@ -39,23 +39,23 @@ assert_not_contains() { # desc texto trecho
 	esac
 }
 
-# ASAP mínimo que satisfaz as conferências estáticas do
+# Ibex Fix mínimo que satisfaz as conferências estáticas do
 # check-release-clean (o checkout real pode ter backend/target
 # e backend/run de desenvolvimento, que o check reprova por
 # higiene — isso não é o objeto destes testes).
-mkdir -p "$TMP/asap/docs" "$TMP/asap/modules" \
-	"$TMP/asap/backend/src/installer" "$TMP/asap/frontend"
-echo "# módulos" > "$TMP/asap/docs/MODULOS.md"
-cat > "$TMP/asap/modules/nix-home-manager.toml" <<'EOF'
+mkdir -p "$TMP/ibex-installer/docs" "$TMP/ibex-installer/modules" \
+	"$TMP/ibex-installer/backend/src/installer" "$TMP/ibex-installer/frontend"
+echo "# módulos" > "$TMP/ibex-installer/docs/MODULOS.md"
+cat > "$TMP/ibex-installer/modules/nix-home-manager.toml" <<'EOF'
 executor = "nix-home-manager"
-# ASAP_NIX_INSTALLER_SHA256
+# IBEX_NIX_INSTALLER_SHA256
 EOF
-echo '"nix-home-manager"' > "$TMP/asap/backend/src/api.rs"
-echo 'ASAP_NIX_INSTALLER_SHA256 IBEX_ENABLE_NIX' > "$TMP/asap/backend/src/helper.rs"
-echo 'nix_available' > "$TMP/asap/backend/src/installer.rs"
+echo '"nix-home-manager"' > "$TMP/ibex-installer/backend/src/api.rs"
+echo 'IBEX_NIX_INSTALLER_SHA256 IBEX_ENABLE_NIX' > "$TMP/ibex-installer/backend/src/helper.rs"
+echo 'nix_available' > "$TMP/ibex-installer/backend/src/installer.rs"
 echo 'MEDIA_WINDOW_SERIES latest-stable valid_channel_url' \
-	> "$TMP/asap/backend/src/installer/series.rs"
-echo '<html></html>' > "$TMP/asap/frontend/index.html"
+	> "$TMP/ibex-installer/backend/src/installer/series.rs"
+echo '<html></html>' > "$TMP/ibex-installer/frontend/index.html"
 
 LAB_ENV="ALPINE_VERSION=3.23.8 ALPINE_BRANCH=v3.23 APORTS_BRANCH=3.23-stable APORTS_COMMIT= IBEX_MEDIA_SERIES=v3.23 IBEX_VALIDATED_SERIES=v3.23 IBEX_CHANNEL_URL=http://127.0.0.1:18080/canal.txt IBEX_ISO_TAG=lab323"
 
@@ -63,7 +63,7 @@ LAB_ENV="ALPINE_VERSION=3.23.8 ALPINE_BRANCH=v3.23 APORTS_BRANCH=3.23-stable APO
 # Ambiente limpo (env -i): só o que o caso declara.
 check_ok() {
 	_desc="$1"; _trecho="$2"; shift 2
-	_out="$(env -i PATH="$PATH" HOME="$TMP/home" ASAP_SRC="$TMP/asap" \
+	_out="$(env -i PATH="$PATH" HOME="$TMP/home" IBEX_INSTALLER_SRC="$TMP/ibex-installer" \
 		"$@" sh scripts/check-release-clean.sh 2>&1)"
 	_rc=$?
 	if [ "$_rc" -ne 0 ]; then
@@ -74,7 +74,7 @@ check_ok() {
 }
 check_fail() {
 	_desc="$1"; _trecho="$2"; shift 2
-	_out="$(env -i PATH="$PATH" HOME="$TMP/home" ASAP_SRC="$TMP/asap" \
+	_out="$(env -i PATH="$PATH" HOME="$TMP/home" IBEX_INSTALLER_SRC="$TMP/ibex-installer" \
 		"$@" sh scripts/check-release-clean.sh 2>&1)"
 	_rc=$?
 	if [ "$_rc" -eq 0 ]; then
@@ -250,8 +250,8 @@ else
 fi
 
 echo "== build-iso: stamp do workdir e tag (sem gerar ISO) =="
-# ASAP_SRC inexistente + IBEX_REQUIRE_ASAP_SRC=0: o check passa
-# com aviso, o stamp roda e o portão do ASAP barra antes de
+# IBEX_INSTALLER_SRC inexistente + IBEX_REQUIRE_IBEX_INSTALLER_SRC=0: o check passa
+# com aviso, o stamp roda e o portão do Ibex Fix barra antes de
 # ferramentas/clone/mkimage. Nenhuma ISO é gerada nestes casos.
 build_lab() { # workdir [VAR=valor ...]
 	_work="$1"; shift
@@ -263,27 +263,27 @@ build_lab() { # workdir [VAR=valor ...]
 		IBEX_ISO_TAG=lab323 \
 		OUTDIR="$TMP/out-lab" WORKDIR="$_work" \
 		APORTS_DIR="$TMP/aports-lab" \
-		ASAP_SRC="$TMP/sem-asap" IBEX_REQUIRE_ASAP_SRC=0 \
+		IBEX_INSTALLER_SRC="$TMP/sem-ibex-installer" IBEX_REQUIRE_IBEX_INSTALLER_SRC=0 \
 		"$@" sh scripts/build-iso.sh 2>&1
 }
 mkdir -p "$TMP/work-fresco"
 _out="$(build_lab "$TMP/work-fresco")"; _rc=$?
 if [ "$_rc" -eq 0 ]; then
-	not_ok "build lab para no portão do ASAP" "$_out"
+	not_ok "build lab para no portão do Ibex Fix" "$_out"
 else
-	assert_contains "build lab registra stamp e para no ASAP" "$_out" \
+	assert_contains "build lab registra stamp e para no Ibex Fix" "$_out" \
 		"Stamp do workdir registrado (v3.23"
-	assert_contains "build lab não passa do portão do ASAP" "$_out" \
-		"ASAP_SRC obrigatório"
+	assert_contains "build lab não passa do portão do Ibex Fix" "$_out" \
+		"IBEX_INSTALLER_SRC obrigatório"
 fi
 _stamp="$(cat "$TMP/work-fresco/.ibex-build-stamp" 2>/dev/null)"
 assert_contains "stamp guarda branch" "$_stamp" "alpine_branch=v3.23"
 assert_contains "stamp guarda repos" "$_stamp" \
 	"repo_main=https://dl-cdn.alpinelinux.org/alpine/v3.23/main"
 if [ -e "$TMP/aports-lab" ]; then
-	not_ok "APORTS_DIR não é clonado antes do portão do ASAP" ""
+	not_ok "APORTS_DIR não é clonado antes do portão do Ibex Fix" ""
 else
-	ok "APORTS_DIR não é clonado antes do portão do ASAP"
+	ok "APORTS_DIR não é clonado antes do portão do Ibex Fix"
 fi
 _out="$(build_lab "$TMP/work-fresco")"; _rc=$?
 assert_contains "reuso com stamp da mesma série passa do stamp" "$_out" \
@@ -298,8 +298,8 @@ else
 	assert_contains "workdir de outra série recusa" "$_out" \
 		"workdir '$TMP/work-oficial' é de outra série/repos"
 fi
-assert_not_contains "recusa de stamp é antes do portão do ASAP" "$_out" \
-	"ASAP_SRC obrigatório"
+assert_not_contains "recusa de stamp é antes do portão do Ibex Fix" "$_out" \
+	"IBEX_INSTALLER_SRC obrigatório"
 mkdir -p "$TMP/work-legado/apkroot-x86_64"
 _out="$(build_lab "$TMP/work-legado")"; _rc=$?
 if [ "$_rc" -eq 0 ]; then
@@ -333,7 +333,7 @@ done
 
 echo "== Makefile: alvo lab em dry-run =="
 if command -v make >/dev/null 2>&1; then
-	_out="$(make -n netiso-lab-323 ASAP_SRC="$TMP/asap" 2>&1)"
+	_out="$(make -n netiso-lab-323 IBEX_INSTALLER_SRC="$TMP/ibex-installer" 2>&1)"
 	for _trecho in 'ALPINE_VERSION="3.23.8"' 'ALPINE_BRANCH=v3.23' \
 		'APORTS_BRANCH=3.23-stable' 'APORTS_COMMIT= ' \
 		'IBEX_VALIDATED_SERIES=v3.23' \
@@ -343,10 +343,10 @@ if command -v make >/dev/null 2>&1; then
 		'scripts/build-iso.sh'; do
 		assert_contains "make netiso-lab-323: $_trecho" "$_out" "$_trecho"
 	done
-	_out="$(make -n netiso-lab-323 ASAP_SRC="$TMP/asap" \
+	_out="$(make -n netiso-lab-323 IBEX_INSTALLER_SRC="$TMP/ibex-installer" \
 		NETISO_LAB323_ALPINE_VERSION=3.23.9 2>&1)"
 	assert_contains "patch lab é variável" "$_out" 'ALPINE_VERSION="3.23.9"'
-	_out="$(make -n netiso-iso ASAP_SRC="$TMP/asap" 2>&1)"
+	_out="$(make -n netiso-iso IBEX_INSTALLER_SRC="$TMP/ibex-installer" 2>&1)"
 	assert_not_contains "netiso oficial sem ambiente lab" "$_out" "lab323"
 	assert_not_contains "netiso oficial sem canal loopback" "$_out" \
 		"127.0.0.1:18080"

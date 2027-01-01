@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Instalador Alpinora — fluxo Agama, visual ASAP (protótipo)</title>
+<title>Instalador Alpinora — fluxo Agama, visual Ibex Fix (protótipo)</title>
 <style>
 
 *{box-sizing:border-box}
-.asap{--bg:#f3f5f3;--surface:#fff;--surface2:#f8faf8;--surface3:#eef2ef;--border:#e1e6e2;--border2:#cbd4ce;--ink:#0f1814;--ink2:#3b4942;--ink3:#6b7a72;--ink4:#94a29b;--brand:#0f7b6c;--brand2:#0a5f53;--soft:#e3f2ee;--brandink:#0a5f53;--ok:#177a3c;--oksoft:#e4f5ea;--warn:#8a5a0b;--warnsoft:#fdf2dd;--warnbord:#f0d7a6;--danger:#b0312a;--dangersoft:#fcebea;--dangerbord:#f2c7c4;
+.ibex-installer{--bg:#f3f5f3;--surface:#fff;--surface2:#f8faf8;--surface3:#eef2ef;--border:#e1e6e2;--border2:#cbd4ce;--ink:#0f1814;--ink2:#3b4942;--ink3:#6b7a72;--ink4:#94a29b;--brand:#0f7b6c;--brand2:#0a5f53;--soft:#e3f2ee;--brandink:#0a5f53;--ok:#177a3c;--oksoft:#e4f5ea;--warn:#8a5a0b;--warnsoft:#fdf2dd;--warnbord:#f0d7a6;--danger:#b0312a;--dangersoft:#fcebea;--dangerbord:#f2c7c4;
 font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.55;color:var(--ink);background:var(--bg);border:1px solid var(--border);border-radius:16px;overflow:hidden;display:grid;grid-template-columns:232px minmax(0,1fr);height:660px;text-align:left}
-.asap.dark{--bg:#0d1412;--surface:#131c19;--surface2:#16211d;--surface3:#1b2723;--border:#24322d;--border2:#32453d;--ink:#eaf2ee;--ink2:#c2d0c9;--ink3:#8d9d95;--ink4:#6a7a72;--brand:#2bbfa5;--brand2:#43d3b9;--soft:#12312b;--brandink:#7fe3d0;--ok:#5fd28b;--oksoft:#112a1d;--warn:#e7b45c;--warnsoft:#2a2111;--warnbord:#4a3a1a;--danger:#f08a82;--dangersoft:#2b1514;--dangerbord:#4c2422}
+.ibex-installer.dark{--bg:#0d1412;--surface:#131c19;--surface2:#16211d;--surface3:#1b2723;--border:#24322d;--border2:#32453d;--ink:#eaf2ee;--ink2:#c2d0c9;--ink3:#8d9d95;--ink4:#6a7a72;--brand:#2bbfa5;--brand2:#43d3b9;--soft:#12312b;--brandink:#7fe3d0;--ok:#5fd28b;--oksoft:#112a1d;--warn:#e7b45c;--warnsoft:#2a2111;--warnbord:#4a3a1a;--danger:#f08a82;--dangersoft:#2b1514;--dangerbord:#4c2422}
 .side{background:var(--surface);border-right:1px solid var(--border);padding:22px 16px 16px;display:flex;flex-direction:column;gap:20px;min-height:0}
 .brand{display:flex;align-items:center;gap:12px;padding:6px 8px}
 .brand img{width:40px;height:40px;border-radius:12px}
@@ -92,7 +92,7 @@ button.card:hover{border-color:var(--border2)}
 .footbar{display:flex;align-items:center;gap:12px;padding:14px 28px;border-top:1px solid var(--border);background:var(--surface)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:38px;padding:0 18px;border-radius:10px;border:1px solid transparent;font:inherit;font-size:14px;font-weight:550;cursor:pointer;white-space:nowrap}
 .btn.primary{background:var(--brand);color:#fff}
-.asap.dark .btn.primary{color:#06201b}
+.ibex-installer.dark .btn.primary{color:#06201b}
 .btn.primary:hover:not(:disabled){background:var(--brand2)}
 .btn.ghost{background:var(--surface);color:var(--ink);border-color:var(--border2)}
 .btn.ghost:hover:not(:disabled){background:var(--surface2)}
@@ -106,11 +106,11 @@ button.card:hover{border-color:var(--border2)}
 .dialog p{margin:0;color:var(--ink2);font-size:14px;line-height:1.6}
 .dialog .acts{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
 .rel{position:relative;display:flex;flex-direction:column;min-height:0}
-@media(max-width:680px){.asap{grid-template-columns:1fr;height:auto}.side{display:none}.hero{grid-template-columns:1fr}.heroart{display:none}.grid,.mods{grid-template-columns:1fr}.chip{display:none}.view{padding:20px 16px}.topbar,.footbar{padding-left:16px;padding-right:16px}}
+@media(max-width:680px){.ibex-installer{grid-template-columns:1fr;height:auto}.side{display:none}.hero{grid-template-columns:1fr}.heroart{display:none}.grid,.mods{grid-template-columns:1fr}.chip{display:none}.view{padding:20px 16px}.topbar,.footbar{padding-left:16px;padding-right:16px}}
 
-/* --- v2: fluxo Agama na linguagem visual do ASAP anterior --- */
+/* --- v2: fluxo Agama na linguagem visual do Ibex Fix anterior --- */
 body{margin:0;background:#e9edea}
-.asap{height:min(780px,100vh);border-radius:0;border:0}
+.ibex-installer{height:min(780px,100vh);border-radius:0;border:0}
 .navitem .st{margin-left:auto;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:999px;font-size:11px;font-weight:700;flex:none}
 .st.ok{color:var(--ok);background:var(--oksoft)}
 .st.err{color:#fff;background:var(--danger)}
@@ -162,7 +162,7 @@ select.inp:focus{outline:none;box-shadow:0 0 0 3px var(--soft);border-color:var(
 </style>
 </head>
 <body>
-<div class="asap" id="app"></div>
+<div class="ibex-installer" id="app"></div>
 <script>
 (function(){
 "use strict";
@@ -201,7 +201,7 @@ installRisk:"Instalar agora com possível perda de dados",install:"Instalar agor
 blocked:function(n){return n===1?"Falta resolver 1 pendência para instalar.":"Faltam resolver "+n+" pendências para instalar.";},
 ready:"Tudo revisado. A instalação só começa no seu clique.",
 back:"Voltar à visão geral",
-proto:"Protótipo com dados fictícios — fluxo Agama, visual ASAP. Nada é instalado de verdade.",
+proto:"Protótipo com dados fictícios — fluxo Agama, visual Ibex Fix. Nada é instalado de verdade.",
 cancel:"Cancelar",confirmErase:"Apagar e instalar",
 confirmT:"Instalar com possível perda de dados?",
 confirmD:function(d){return "O conteúdo de "+d+" será alterado conforme o resultado planejado. Esta ação não pode ser desfeita.";},
@@ -225,7 +225,7 @@ passNote:"A mesma senha vale para o login e para tarefas administrativas.",
 progH:"Instalando o sistema e os módulos…",progLead:"Pacotes saem da ISO direto para o disco. Não desligue a máquina.",
 cancelInstall:"Cancelar instalação",cancelled:"Instalação cancelada antes do particionamento. Nada foi alterado no disco.",
 showLog:"Ver log detalhado",hideLog:"Ocultar log",
-doneH:"Reinicie e caia no desktop.",doneLead:"KDE limpo e completo, módulos aplicados e verificados. Nenhum assistente para executar depois — o ASAP continua no sistema só como verificador e reparador.",
+doneH:"Reinicie e caia no desktop.",doneLead:"KDE limpo e completo, módulos aplicados e verificados. Nenhum assistente para executar depois — o Ibex Fix continua no sistema só como verificador e reparador.",
 restart:"Reiniciar agora",
 steps:["Preparar o disco","Copiar o sistema da ISO","Configurar usuário e boot","Aplicar os módulos","Concluir Nix, Flatpak e OpenGL","Verificar tudo"],
 mods:[["Integração KDE com OpenRC","Plasma, SDDM, D-Bus, CUPS e Avahi",1],["Áudio","PipeWire e WirePlumber",1],["Bluetooth","BlueZ e Bluedevil",0],["Gerenciamento de rede","NetworkManager e Plasma NM",1],["Energia e Swap","elogind, Polkit e swapfile",0],["Fontes","Noto, Inter, JetBrains Mono e emoji",1],["Nix + Home Manager","Apps declarativos do usuário",0],["Flatpak + Discover","Flathub com Discover via Nix",0],["Drivers OpenGL via Nix","Mesa 64/32 bits",0]]},
@@ -243,7 +243,7 @@ installRisk:"Install now with potential data loss",install:"Install now",
 blocked:function(n){return n===1?"1 issue left to resolve before installing.":n+" issues left to resolve before installing.";},
 ready:"All reviewed. Installation starts only on your click.",
 back:"Back to overview",
-proto:"Prototype with fictional data — Agama flow, ASAP look. Nothing is really installed.",
+proto:"Prototype with fictional data — Agama flow, Ibex Fix look. Nothing is really installed.",
 cancel:"Cancel",confirmErase:"Erase and install",
 confirmT:"Install with potential data loss?",
 confirmD:function(d){return "The contents of "+d+" will change as planned. This cannot be undone.";},
@@ -267,7 +267,7 @@ passNote:"The same password works for login and administrative tasks.",
 progH:"Installing the system and modules…",progLead:"Packages go from the ISO straight to disk. Do not power off the machine.",
 cancelInstall:"Cancel installation",cancelled:"Installation cancelled before partitioning. Nothing on the disk was changed.",
 showLog:"Show detailed log",hideLog:"Hide log",
-doneH:"Reboot and land on the desktop.",doneLead:"Clean, complete KDE, modules applied and verified. No assistant to run afterwards — ASAP stays only as verifier and repair tool.",
+doneH:"Reboot and land on the desktop.",doneLead:"Clean, complete KDE, modules applied and verified. No assistant to run afterwards — Ibex Fix stays only as verifier and repair tool.",
 restart:"Reboot now",
 steps:["Prepare the disk","Copy the system from the ISO","Configure user and boot","Apply the modules","Finish Nix, Flatpak and OpenGL","Verify everything"],
 mods:[["KDE + OpenRC integration","Plasma, SDDM, D-Bus, CUPS and Avahi",1],["Audio","PipeWire and WirePlumber",1],["Bluetooth","BlueZ and Bluedevil",0],["Network management","NetworkManager and Plasma NM",1],["Energy and Swap","elogind, Polkit and swapfile",0],["Fonts","Noto, Inter, JetBrains Mono and emoji",1],["Nix + Home Manager","Declarative user apps",0],["Flatpak + Discover","Flathub with Discover via Nix",0],["OpenGL drivers via Nix","Mesa 64/32-bit",0]]}
@@ -354,7 +354,7 @@ function slug(name){
 
 function sidebar(){
  var L=t(),h='<aside class="side"><div class="brand"><img src="'+LOGO+'" alt="">'
-  +'<div><div class="word">ASAP</div><div class="bsub">Alpinora · '+L.local+'</div></div></div>'
+  +'<div><div class="word">Ibex Fix</div><div class="bsub">Alpinora · '+L.local+'</div></div></div>'
   +'<nav class="nav"><div class="navlabel">'+L.group+'</div>';
  function item(screen,icon,label,st){
   var on=S.screen===screen||(screen==="overview"&&S.screen==="welcome");
@@ -363,7 +363,7 @@ function sidebar(){
  }
  item("overview","overview",L.overview,null);
  SECTIONS.forEach(function(sec){item(sec,SECICO[sec],L.sec[sec],secState(sec));});
- h+='</nav><div class="footver">asap 0.1.0 · alpine 3.25</div></aside>';
+ h+='</nav><div class="footver">ibex-installer 0.1.0 · alpine 3.25</div></aside>';
  return h;
 }
 function topbar(title){
@@ -516,7 +516,7 @@ function viewProgress(){
    +'<span class="'+(state==="wait"?"dim":"")+'">'+esc(st)+"</span></div>";
  });
  h+='</div><p style="margin-top:14px"><button class="btn ghost sm" id="logBtn" type="button">'+(S.showLog?L.hideLog:L.showLog)+"</button></p>";
- if(S.showLog)h+='<div class="log"><span class="dim">[asap]</span> apk add --root /mnt base kde asap<br><span class="ok">ok</span> grub-install --target=x86_64-efi<br><span class="dim">[mod]</span> kde-openrc · audio · network · fonts<br><span class="ok">ok</span> verify: tema, usuário, boot</div>';
+ if(S.showLog)h+='<div class="log"><span class="dim">[ibex-installer]</span> apk add --root /mnt base kde ibex-installer<br><span class="ok">ok</span> grub-install --target=x86_64-efi<br><span class="dim">[mod]</span> kde-openrc · audio · network · fonts<br><span class="ok">ok</span> verify: tema, usuário, boot</div>';
  return h;
 }
 function viewDone(){
@@ -546,7 +546,7 @@ function title(){
 }
 function render(){
  var app=$("#app");
- app.className="asap"+(S.theme==="dark"?" dark":"");
+ app.className="ibex-installer"+(S.theme==="dark"?" dark":"");
  var views={welcome:viewWelcome,overview:viewOverview,system:viewSystem,locale:viewLocale,
   network:viewNetwork,software:viewSoftware,storage:viewStorage,auth:viewAuth,
   progress:viewProgress,done:viewDone};

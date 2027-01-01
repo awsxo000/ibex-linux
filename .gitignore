@@ -10,9 +10,9 @@ out-lab323/
 work-lab323/
 aports-lab323/
 
-# Tarball de fontes gerado pelo make asap-package
-packages-src/asap/asap-src.tar.gz
-packages-src/asap/asap-src/
+# Tarball de fontes gerado pelo make installer-package
+packages-src/ibex-installer/ibex-installer-src.tar.gz
+packages-src/ibex-installer/ibex-installer-src/
 
 *.log
 

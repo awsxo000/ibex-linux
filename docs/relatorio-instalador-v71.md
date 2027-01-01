@@ -14,7 +14,7 @@ boot, hwclock explícito).
   — 6 partes de 450 MiB + `juntar-iso-v71.sh`/`.bat` +
   `SHA256SUMS-partes.txt`; MD5 de cada parte conferido local × Drive.
   Juntar: `sh juntar-iso-v71.sh` (confere o SHA256).
-- Fontes: `asap-instalador-fonte.tar.gz` 20.381.070 bytes SHA256
+- Fontes: `ibex-installer-instalador-fonte.tar.gz` 20.381.070 bytes SHA256
   `37d83ae09e4a22f7f18c2a9d5a561b64986fa84f5a95a4df1d59d002f54105aa`;
   `alpine-distro-fonte.tar.gz` 2.883.878 bytes SHA256
   `711f6cd62bc4fa69a3b600261350740f4aaa40b418edbd9a520283fdb50451f3`.

@@ -8,14 +8,14 @@
 #
 # 2) OFFLINE NA ISO (apks): KDE completo (mkimg.kde.sh, herdado —
 #    inclui ibex-wallpapers, do repositório local) +
-#    extras dos módulos do ASAP, listados no fim deste arquivo.
+#    extras dos módulos do Ibex Fix, listados no fim deste arquivo.
 #    Ficam em /apks na ISO e são instalados direto no disco de
 #    destino; não custam RAM no boot, só tamanho de ISO.
 #    Espelhe em profiles/mkimg.installer.sh.
 
 # --- 1) World do boot do instalador ---
 alpine-base
-asap
+ibex-installer
 bash
 coreutils
 util-linux
@@ -85,8 +85,8 @@ linux-firmware-realtek
 linux-firmware-amdgpu
 linux-firmware-rtl_nic
 
-# --- 2) Extras offline dos módulos do ASAP (só apks, fora do world) ---
-# Conferidos nos manifestos modules/*.toml do ASAP em 22/12/2026
+# --- 2) Extras offline dos módulos do Ibex Fix (só apks, fora do world) ---
+# Conferidos nos manifestos modules/*.toml do Ibex Fix em 22/12/2026
 # (áudio, bluetooth, energia/swap, flatpak, fontes, kde-openrc,
 # rede, nix). O que já está no KDE/base não se repete aqui.
 # polkit-common polkit-openrc

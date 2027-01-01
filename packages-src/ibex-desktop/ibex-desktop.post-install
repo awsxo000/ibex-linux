@@ -27,11 +27,11 @@ fi
 # --- Discover só Flatpak: legado da era backend APK ---
 # Env antigo semeado por instalador/helper (não era do pacote,
 # então o upgrade não o remove): com o ibex-nix.sh de fábrica
-# no pacote, o asap-nix.sh duplicaria o ambiente da sessão.
+# no pacote, o ibex-nix.sh duplicaria o ambiente da sessão.
 # Caminhos sobrescrevíveis só para teste local.
 for legacy in \
-	"${IBEX_LEGACY_PROFILE_ENV:-/etc/profile.d/asap-nix.sh}" \
-	"${IBEX_LEGACY_PLASMA_ENV:-/etc/xdg/plasma-workspace/env/asap-nix.sh}"; do
+	"${IBEX_LEGACY_PROFILE_ENV:-/etc/profile.d/ibex-nix.sh}" \
+	"${IBEX_LEGACY_PLASMA_ENV:-/etc/xdg/plasma-workspace/env/ibex-nix.sh}"; do
 	rm -f "$legacy"
 done
 

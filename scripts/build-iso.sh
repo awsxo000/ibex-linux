@@ -62,10 +62,10 @@ export TMPDIR="$HOME/tmp"
 # de laboratório). IBEX_ENABLE_NIX=1 sem hash auditado falha
 # aqui. Os valores são exportados para os genapkovl gravarem
 # /etc/conf.d/ibex-installer e o marcador /etc/ibex-netiso.
-IBEX_REQUIRE_ASAP_SRC="${IBEX_REQUIRE_ASAP_SRC:-0}" \
-	ASAP_SRC="${ASAP_SRC:-$PWD/../asap}" sh scripts/check-release-clean.sh
+IBEX_REQUIRE_IBEX_INSTALLER_SRC="${IBEX_REQUIRE_IBEX_INSTALLER_SRC:-0}" \
+	IBEX_INSTALLER_SRC="${IBEX_INSTALLER_SRC:-$PWD/../ibex-installer}" sh scripts/check-release-clean.sh
 export IBEX_ENABLE_NIX="${IBEX_ENABLE_NIX:-0}"
-export ASAP_NIX_INSTALLER_SHA256="${ASAP_NIX_INSTALLER_SHA256:-}"
+export IBEX_NIX_INSTALLER_SHA256="${IBEX_NIX_INSTALLER_SHA256:-}"
 export IBEX_MEDIA_SERIES="${IBEX_MEDIA_SERIES:-$ALPINE_BRANCH}"
 export IBEX_VALIDATED_SERIES="${IBEX_VALIDATED_SERIES:-$ALPINE_BRANCH}"
 export IBEX_CHANNEL_URL="${IBEX_CHANNEL_URL:-}"
@@ -101,26 +101,26 @@ else
 fi
 
 # Contrato de release (Fase 0A): perfil com instalador exige o
-# checkout do ASAP (ASAP_SRC) para conferir frescura, documentação
+# checkout do Ibex Fix (IBEX_INSTALLER_SRC) para conferir frescura, documentação
 # e allowlist antes de gerar qualquer ISO — mesmo chamando este
 # script direto, fora dos alvos installer-iso/netiso-iso do
-# Makefile (que já barram com require-asap-src). Auditoria isolada
+# Makefile (que já barram com require-installer-src). Auditoria isolada
 # permissiva é só o "make check-release" sem gerar ISO.
 case "$PROFILE" in
 installer|netiso)
-	ASAP_SRC="${ASAP_SRC:-$PWD/../asap}"
-	if [ ! -d "$ASAP_SRC" ] \
-		|| [ ! -f "$ASAP_SRC/docs/MODULOS.md" ] \
-		|| [ ! -f "$ASAP_SRC/modules/nix-home-manager.toml" ] \
-		|| [ ! -f "$ASAP_SRC/frontend/index.html" ] \
-		|| [ ! -f "$ASAP_SRC/backend/src/helper.rs" ]; then
-		echo "ERRO: ASAP_SRC obrigatório para gerar ISO '$PROFILE'." >&2
-		echo "  ASAP_SRC='$ASAP_SRC' não é um checkout completo do ASAP" >&2
+	IBEX_INSTALLER_SRC="${IBEX_INSTALLER_SRC:-$PWD/../ibex-installer}"
+	if [ ! -d "$IBEX_INSTALLER_SRC" ] \
+		|| [ ! -f "$IBEX_INSTALLER_SRC/docs/MODULOS.md" ] \
+		|| [ ! -f "$IBEX_INSTALLER_SRC/modules/nix-home-manager.toml" ] \
+		|| [ ! -f "$IBEX_INSTALLER_SRC/frontend/index.html" ] \
+		|| [ ! -f "$IBEX_INSTALLER_SRC/backend/src/helper.rs" ]; then
+		echo "ERRO: IBEX_INSTALLER_SRC obrigatório para gerar ISO '$PROFILE'." >&2
+		echo "  IBEX_INSTALLER_SRC='$IBEX_INSTALLER_SRC' não é um checkout completo do Ibex Fix" >&2
 		echo "  (esperado: backend/, frontend/, modules/ e docs/MODULOS.md)." >&2
-		echo "  Exemplo: make netiso-iso ASAP_SRC=/caminho/do/asap" >&2
+		echo "  Exemplo: make netiso-iso IBEX_INSTALLER_SRC=/caminho/do/ibex-installer" >&2
 		exit 1
 	fi
-	export IBEX_REQUIRE_ASAP_SRC=1
+	export IBEX_REQUIRE_IBEX_INSTALLER_SRC=1
 	;;
 esac
 
@@ -129,7 +129,7 @@ esac
 # críptico de dependência; melhor parar aqui com a instrução certa.
 # - ibex-wallpapers: wallpapers/identidade do Ibex Linux, na
 #   lista do KDE (perfis kde e installer).
-# - asap: assistente/instalador (só perfil installer).
+# - ibex-installer: assistente/instalador (só perfil installer).
 require_local_pkg() {
 	if ! ls "$PWD"/repo/"$ARCH"/"$1"-*.apk >/dev/null 2>&1; then
 		echo "ERRO: perfil '$PROFILE' exige o pacote $1 no" >&2
@@ -146,27 +146,27 @@ kde|installer)
 	;;
 esac
 if [ "$PROFILE" = "installer" ]; then
-	require_local_pkg asap \
-		"make asap-package ASAP_SRC=/caminho/do/asap  # e depois: make installer-iso"
+	require_local_pkg ibex-installer \
+		"make installer-package IBEX_INSTALLER_SRC=/caminho/do/ibex-installer  # e depois: make installer-iso"
 fi
 # Netiso: o repo local embutido no apkovl leva os pacotes próprios
-# (asap, wallpapers, meta desktop). Sem
+# (ibex-installer, wallpapers, meta desktop). Sem
 # qualquer um deles a ISO nasceria quebrada — parar aqui, com a
 # instrução certa, em vez de falhar no meio do mkimage.
 if [ "$PROFILE" = "netiso" ]; then
-	require_local_pkg asap \
-		"make asap-package ASAP_SRC=/caminho/do/asap  # e depois: make netiso-iso"
+	require_local_pkg ibex-installer \
+		"make installer-package IBEX_INSTALLER_SRC=/caminho/do/ibex-installer  # e depois: make netiso-iso"
 	require_local_pkg ibex-wallpapers "make wallpapers-package"
 	require_local_pkg ibex-desktop \
 		"sh scripts/build-local-repo.sh ibex-desktop"
 fi
 
-# Frescura do ASAP: ISO installer/netiso com tarball/.apk velho em
+# Frescura do Ibex Fix: ISO installer/netiso com tarball/.apk velho em
 # relacao ao checkout e o descompasso que ja aconteceu; parar aqui
 # com a instrucao. Nestes perfis o checkout é obrigatório (acima).
 case "$PROFILE" in
 installer|netiso)
-	IBEX_REQUIRE_ASAP_SRC=1 ASAP_SRC="$ASAP_SRC" sh scripts/check-asap-fresh.sh
+	IBEX_REQUIRE_IBEX_INSTALLER_SRC=1 IBEX_INSTALLER_SRC="$IBEX_INSTALLER_SRC" sh scripts/check-installer-fresh.sh
 	;;
 esac
 
@@ -290,7 +290,7 @@ if [ "$PROFILE" = "netiso" ]; then
 	NETISO_REPO="$APORTS_DIR/scripts/netiso-repo"
 	rm -rf "$NETISO_REPO"
 	mkdir -p "$NETISO_REPO/$ARCH" "$NETISO_REPO/noarch" "$NETISO_REPO/keys"
-	cp repo/"$ARCH"/asap-*.apk "$NETISO_REPO/$ARCH/"
+	cp repo/"$ARCH"/ibex-installer-*.apk "$NETISO_REPO/$ARCH/"
 	cp repo/"$ARCH"/ibex-wallpapers-*.apk "$NETISO_REPO/$ARCH/"
 	cp repo/"$ARCH"/ibex-desktop-*.apk "$NETISO_REPO/$ARCH/"
 	# noarch: o apk procura o arquivo em <repo>/noarch/ (mesma
@@ -332,7 +332,7 @@ echo "==> Gerando ISO do perfil '$PROFILE'"
 # cache de seções reaproveita um apkovl antigo sem perceber mudanças.
 # Valores já validados pelo check-release-clean.sh (0/1 e 64 hex
 # ou vazio): seguros para interpolar no comando via su.
-MKIMAGE_CMD="cd $APORTS_DIR/scripts && IBEX_ENABLE_NIX=$IBEX_ENABLE_NIX ASAP_NIX_INSTALLER_SHA256=$ASAP_NIX_INSTALLER_SHA256 IBEX_MEDIA_SERIES=$IBEX_MEDIA_SERIES IBEX_VALIDATED_SERIES=$IBEX_VALIDATED_SERIES IBEX_CHANNEL_URL=$IBEX_CHANNEL_URL sh mkimage.sh \
+MKIMAGE_CMD="cd $APORTS_DIR/scripts && IBEX_ENABLE_NIX=$IBEX_ENABLE_NIX IBEX_NIX_INSTALLER_SHA256=$IBEX_NIX_INSTALLER_SHA256 IBEX_MEDIA_SERIES=$IBEX_MEDIA_SERIES IBEX_VALIDATED_SERIES=$IBEX_VALIDATED_SERIES IBEX_CHANNEL_URL=$IBEX_CHANNEL_URL sh mkimage.sh \
 	--tag $ALPINE_BRANCH \
 	--outdir $OUTDIR \
 	--workdir $WORKDIR \
@@ -363,8 +363,8 @@ else
 		fi
 	fi
 	# O mkimage só escreve repositories/keys quando CRIA o apkroot;
-	# com o cache reaproveitado, o repositório local (pacote asap) e
-	# a chave do builder ficavam de fora e o apk dizia "asap (no such
+	# com o cache reaproveitado, o repositório local (pacote ibex-installer) e
+	# a chave do builder ficavam de fora e o apk dizia "ibex-installer (no such
 	# package)" (erro real em 22/12/2026). Reescreve sempre.
 	mkdir -p "$APKROOT/etc/apk/keys"
 	cp /etc/apk/keys/* "$APKROOT/etc/apk/keys/" 2>/dev/null || true
